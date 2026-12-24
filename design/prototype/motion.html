@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Motion strip</title><link rel="icon" href="logo/favicon.svg">
+<style>body{margin:0;background:#dbe6ea;font:600 14px/1 "Segoe UI",sans-serif;color:#1d333d}#g{display:grid;grid-template-columns:repeat(10,1fr);padding:10px}figure{margin:0;text-align:center}canvas{display:block;width:100%}</style><div id="g"></div>
+<script type="module">
+// Frames of a movement, 1/12 s apart, to check that arms swing and never shrink: motion.html?pal=pobbo&moves=excited,p:thinking,r:wave
+import { createStage } from './stage.js'; import { Pal, loadPals } from './puppet.js'; import { PALS } from './pals.js';
+const q = new URLSearchParams(location.search), id = q.get('pal') ?? 'pobbo', c = document.createElement('canvas'), st = createStage(c, { dpr: 1 }); await loadPals([id]); st.size(300, 300); st.camera.fov = 21; st.camera.position.set(0, 1.7, 9.6); st.camera.lookAt(0, 1.36, 0); st.camera.updateProjectionMatrix();
+const pal = new Pal(id, PALS[id]); st.add(pal); for (let i = 0; i < 60; i++) pal.update(1 / 60);
+for (const m of (q.get('moves') ?? 'excited,p:thinking,r:wave').split(',')) { const [k, n] = m.includes(':') ? m.split(':') : ['e', m]; if (k === 'e') { pal.setPose('idle'); pal.setExpression(n); } if (k === 'p') { pal.setExpression('neutral'); pal.setPose(n); } if (k === 's') { pal.setPose('speaking'); pal.setExpression(n); } if (k === 'r') { pal.setPose('idle'); pal.react(n); }
+  const every = k === 's' ? 30 : 5; for (let f = 0; f < 10; f++) { for (let i = 0; i < every; i++) pal.update(1 / 60); st.render(); const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); const g1 = document.createElement('figure'); g1.append(o, `${n} ${(((f + 1) * every) / 60).toFixed(2)} s`); g.append(g1); } }
+document.title = 'ready';
+</script>

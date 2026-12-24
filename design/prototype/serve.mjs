@@ -1,0 +1,5 @@
+// Local preview only: node design/prototype/serve.mjs, then open http://localhost:4173/lab.html
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = process.argv[2] ? path.resolve(process.argv[2]) : path.dirname(fileURLToPath(import.meta.url)); // pass a folder to serve a checked copy
+ const types = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+http.createServer((req, res) => { const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://localhost').pathname)); if (!p.startsWith(root + path.sep) || !fs.existsSync(p) || !types[path.extname(p)]) { res.writeHead(404).end(); return; } res.writeHead(200, { 'content-type': types[path.extname(p)], 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(res); }).listen(4173, '127.0.0.1', () => console.log('http://localhost:4173/lab.html'));

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Expression sheet</title>
+<style>body{margin:0;background:#dbe6ea;font:600 17px/1 "Segoe UI",sans-serif;color:#1d333d}#g{display:grid;gap:0;padding:18px 18px 26px}figure{margin:0;text-align:center}canvas{display:block;width:100%}figcaption{margin-top:-4px;padding-bottom:12px}</style>
+<div id="g"></div>
+<script type="module">
+import { createStage } from './stage.js'; import { Pal, loadPals } from './puppet.js'; import { PALS } from './pals.js'; import { EMOTIONS } from './expressions.js';
+const q = new URLSearchParams(location.search); const pals = (q.get('pals') ?? 'pobbo').split(','); const set = (q.get('set') ?? Object.keys(EMOTIONS).join(',')).split(','); const cols = +(q.get('cols') ?? 5); const W = +(q.get('w') ?? 300), H = +(q.get('h') ?? 330); const clay = q.has('clay'); await loadPals(pals);
+g.style.gridTemplateColumns = `repeat(${cols},1fr)`; const c = document.createElement('canvas'); const st = createStage(c, { dpr: 1.5 }); document.body.style.background = q.get('bg') ? '#' + q.get('bg') : ''; st.size(W, H);
+st.camera.fov = 21; st.camera.position.set(0, 1.7, 9.6); st.camera.lookAt(0, 1.36, 0); st.camera.updateProjectionMatrix();
+const errs = []; addEventListener('error', (e) => errs.push(e.message));
+for (const id of pals) for (const s of set) { const pal = new Pal(id, PALS[id]); const [kind, name] = s.includes(':') ? s.split(':') : ['e', s]; if (kind === 'e') pal.setExpression(name); if (kind === 'p') pal.setPose(name); if (kind === 'c') { pal.still = true; pal.setExpression('happy'); pal.setColour(name); } pal.settle(kind === 'r' ? name : null); const h = st.add(pal); st.render(); st.remove(h);
+  const f = document.createElement('figure'); const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); f.append(o); const t = document.createElement('figcaption'); t.textContent = (q.get('names') ?? '') === '1' ? `${PALS[id].name}: ${name}` : name; f.append(t); g.append(f); }
+document.title = 'ready';
+</script>
