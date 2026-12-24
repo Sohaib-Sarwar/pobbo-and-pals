@@ -12,3 +12,4 @@ test-results/
 design/higgsfield/*.png
 design/directions/
 __pycache__/
+next-env.d.ts
