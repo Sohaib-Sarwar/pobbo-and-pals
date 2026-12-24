@@ -3,6 +3,8 @@ export const EMOTIONS = ['neutral', 'happy', 'excited', 'laughing', 'thinking', 
 export type Emotion = (typeof EMOTIONS)[number];
 export const PAL_IDS = ['pobbo', 'ziggy', 'snoozle'] as const;
 export type PalId = (typeof PAL_IDS)[number];
+export const POSE_NAMES = ['idle', 'listening', 'thinking', 'speaking', 'sleeping'] as const;
+export type Pose = (typeof POSE_NAMES)[number];
 export const MODES = ['chat', 'story'] as const;
 export type Mode = (typeof MODES)[number];
 
