@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Large source art; the cut and compressed files in design/prototype are what the app uses
+design/higgsfield/*.png
+design/directions/
+__pycache__/
