@@ -13,3 +13,11 @@ design/higgsfield/*.png
 design/directions/
 __pycache__/
 next-env.d.ts
+
+.vercel
+.env*
+
+# Copied from node_modules by scripts/copy-voice.mjs
+public/voice/kokoro.web.js
+public/voice/ort/
+public/voice/voices/
