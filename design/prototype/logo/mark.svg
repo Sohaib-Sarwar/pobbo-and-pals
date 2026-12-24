@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 212" role="img" aria-label="Pobbo &amp; Pals">
+<title>Pobbo &amp; Pals</title>
+<g transform="translate(0 2)"><path fill="#e0a552" d="M150 158c4 16 12 30 27 40 3.500 2.300 2 7.600-2.200 7.700-24 .8-46-8-60-24z"/><circle cx="48" cy="46" r="30" fill="#e0a552"/><circle cx="50" cy="49" r="15.500" fill="#f6e7cb"/><circle cx="152" cy="46" r="30" fill="#e0a552"/>
+<ellipse cx="100" cy="112" rx="86" ry="78" fill="#e0a552"/>
+<path fill="#c9781a" d="M121 33c5-15 20-23 36-19 17 4 28 19 28.500 36 .3 9.500-9.600 14.500-17.200 9-14-10.200-29.800-18.600-47.300-26z"/>
+<ellipse cx="100" cy="140" rx="34" ry="26" fill="#f6e7cb"/>
+<circle cx="64" cy="108" r="13" fill="#1d333d"/><circle cx="136" cy="108" r="13" fill="#1d333d"/><circle cx="68.500" cy="103" r="4.600" fill="#fbfdfd"/><circle cx="140.500" cy="103" r="4.600" fill="#fbfdfd"/>
+<ellipse cx="100" cy="128" rx="10" ry="7" fill="#1d333d"/><path fill="none" stroke="#1d333d" stroke-width="7" stroke-linecap="round" d="M84 143c7 10 25 10 32 0"/></g>
+</svg>
