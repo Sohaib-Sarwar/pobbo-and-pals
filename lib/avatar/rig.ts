@@ -71,6 +71,8 @@ export class Pal {
   setExpression(name: Emotion, strength = 1) { this.#emotion = name; this.#strength = clamp(strength, 0, 1); }
   setMouth(open: number, round = 0, wide = 0) { this.#mouth = { open: clamp(open, 0, 1), round: clamp(round, 0, 1), wide: clamp(wide, 0, 1) }; }
   react(name: Reaction) { this.#reaction = { def: REACTIONS[name], t: 0 }; }
+  /** Ends a reaction early, so an old wave or giggle never covers the face a new sentence needs. */
+  calm() { this.#reaction = null; this.#queue = []; }
   lookAt(x: number, y: number) { this.#look = { x: clamp(x, -1, 1), y: clamp(y, -1, 1) }; }
   /** Colour change (FR-20.5). `name` is a key of COLOURS or 'natural'. Spreads over the skin from the belly. */
   setColour(name: string): boolean { if (!this.def.colours) return false; const { uFrom, uTo, uSweep } = this.#u, c = COLOURS[name]; uFrom.value.copy(uTo.value); if (c === 'rainbow') uTo.value.set(1, 1, 1, 2); else if (c) { const v = rgb(c); uTo.value.set(v.x, v.y, v.z, 1); } else uTo.value.set(0, 0, 0, 0); uSweep.value = this.still ? 1 : 0; this.colour = c ? name : 'natural'; return true; }
