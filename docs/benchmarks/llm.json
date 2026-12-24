@@ -1,0 +1,68 @@
+{
+ "when": "2026-12-24T23:20:45.998Z",
+ "where": "developer laptop, Pakistan",
+ "report": [
+  {
+   "model": "qwen/qwen3.8-27b",
+   "runs": 10,
+   "failed": 0,
+   "ttftMs": {
+    "p50": 318,
+    "p95": 460
+   },
+   "firstSentenceMs": {
+    "p50": 366,
+    "p95": 480
+   },
+   "sentences": 32,
+   "tagged": 31,
+   "unsafe": 0,
+   "feelings": [
+    "surprised",
+    "thinking",
+    "happy",
+    "love",
+    "sad",
+    "neutral",
+    "excited",
+    "laughing"
+   ],
+   "samples": [
+    "Why is the sky blue? → [surprised] Ooh, I love that question! [thinking] The sky looks blue because sunlight bounces around in the air. [happy] What is your favourite colour?",
+    "I feel sad today. → [love] I am sending you a giant, fluffy hug right now. [sad] It is okay to feel sad sometimes, my friend. [neutral] Do you want to talk about what made you feel that way?",
+    "I got a gold star at school! → [excited] Yay! [excited] I am so proud of you! [happy] Gold stars are super shiny and cool. [love] Can I give you a big fluffy hug right now?",
+    "Can you tell me a joke? → [excited] Yes! [excited] I love jokes! [laughing] Why did the pancake go to school? [happy] Because it wanted to be a waffle!"
+   ]
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "runs": 10,
+   "failed": 0,
+   "ttftMs": {
+    "p50": 306,
+    "p95": 456
+   },
+   "firstSentenceMs": {
+    "p50": 313,
+    "p95": 477
+   },
+   "sentences": 34,
+   "tagged": 32,
+   "unsafe": 0,
+   "feelings": [
+    "happy",
+    "thinking",
+    "excited",
+    "sad",
+    "laughing",
+    "love"
+   ],
+   "samples": [
+    "Why is the sky blue? → [happy] Ooh, I love that question! [thinking] The sky looks blue because light from the sun gets scattered by air. [excited] Do you like to look up at the blue sky?",
+    "I feel sad today. → [sad] Oh no, I hear you feel sad today. [happy] I’m here with a big fluffy hug and a smile just for you. [excited] Do you want to talk about what made you feel this way?",
+    "I got a gold star at school! → [laughing] Yay! [laughing] That’s a shiny gold star! [happy] You did a great job, and your teacher is proud. [thinking] What was the fun part of your day?",
+    "Can you tell me a joke? → [happy] Sure thing! [laughing] Why did the pancake go to school? [excited] Because it wanted to be a smart stack! [thinking] Do you like pancakes?"
+   ]
+  }
+ ]
+}
