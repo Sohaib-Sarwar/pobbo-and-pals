@@ -1,0 +1,6 @@
+// Makes the waiting pictures from the live pals, so the swap from picture to live pal cannot be seen. usage: start `npm run dev -- -p 3100`, then node scripts/make-posters.mjs [http://localhost:3100]
+import { chromium } from '@playwright/test'; import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const base = process.argv[2] ?? 'http://localhost:3100', tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'posters-'));
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 720, height: 720 }, deviceScaleFactor: 1 });
+for (const id of ['pobbo', 'ziggy', 'snoozle']) { await p.goto(`${base}/dev/poster?pal=${id}`); await p.waitForSelector('body[data-ready]', { timeout: 60000 }); await p.addStyleTag({ content: 'nextjs-portal{display:none}' }); const f = path.join(tmp, `${id}.png`); await p.screenshot({ path: f, omitBackground: true }); execFileSync('python', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],quality=84,method=6)', f, `public/pals/${id}-poster.webp`]); console.log(id, Math.round(fs.statSync(`public/pals/${id}-poster.webp`).size / 1024), 'KB'); }
+await b.close(); fs.rmSync(tmp, { recursive: true });
