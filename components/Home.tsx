@@ -5,6 +5,7 @@ import { PALS } from '@/lib/avatar/pals';
 import { frontOf, RING, settle, spotOn, spring, turnTo } from '@/lib/avatar/ring';
 import type { PalId } from '@/lib/types';
 import type { Pal, Stage } from '@/lib/avatar';
+import { engine } from '@/lib/speech/engine';
 import { Icon } from './Icon';
 import css from './home.module.css';
 
@@ -19,7 +20,7 @@ export function Home() {
   const choose = useCallback((id: PalId) => { ring.current.target = turnTo(id, ring.current.turn); pals.current[id]?.play([{ after: 0.15, react: 'wave', emotion: 'happy' }, { after: 2.6, emotion: 'neutral' }]); wake.current(); }, []);
 
   useEffect(() => {
-    const box = stage.current!, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let view: Stage | null = null, frame = 0, last = 0, gone = false, w = 0, h = 0, size = 0, floor = 0, shown: PalId = 'pobbo';
+    const box = stage.current!, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let view: Stage | null = null, frame = 0, last = 0, gone = false, w = 0, h = 0, size = 0, floor = 0, shown: PalId = 'pobbo', seen = true;
     const draw = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1), r = ring.current; last = now; frame = 0;
       if (!r.drag?.moved) { if (still) { r.turn = r.target; r.speed = 0; } else spring(r, r.target, dt); }
@@ -30,9 +31,9 @@ export function Home() {
       });
       view?.render(); if (view || r.drag || r.turn !== r.target) next();
     };
-    const next = () => { if (!frame && !gone && !document.hidden) frame = requestAnimationFrame(draw); }; wake.current = () => { if (!frame) last = performance.now(); next(); };
+    const next = () => { if (!frame && !gone && !document.hidden && seen) frame = requestAnimationFrame(draw); }; wake.current = () => { if (!frame) last = performance.now(); next(); };
     const measure = () => { w = box.clientWidth; h = box.clientHeight; size = figures.current[START]!.querySelector('img')!.offsetWidth; floor = h - NAME_SPACE - Math.max(0, (h - NAME_SPACE - 4 - size) * 0.4); view?.size(w, h); wake.current(); };
-    const watch = new ResizeObserver(measure); watch.observe(box); measure(); document.addEventListener('visibilitychange', wake.current);
+    const watch = new ResizeObserver(measure); watch.observe(box); measure(); const eye = new IntersectionObserver(([e]) => { seen = Boolean(e?.isIntersecting); wake.current(); }); eye.observe(box); document.addEventListener('visibilitychange', wake.current);
     const look = (e: globalThis.PointerEvent) => { const r = box.getBoundingClientRect(); for (const p of Object.values(pals.current)) p.lookAt(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); }; addEventListener('pointermove', look, { passive: true });
     const lost = (e: Event) => { e.preventDefault(); setLive([]); }; const cv = canvas.current!; cv.addEventListener('webglcontextlost', lost);
 
@@ -40,9 +41,10 @@ export function Home() {
     const begin = async () => {
       const a = await import('@/lib/avatar'); if (gone) return; view = a.createStage(cv); view.size(w, h);
       for (const id of [frontOf(ring.current.turn), ...RING].filter((x, i, all) => all.indexOf(x) === i)) { await a.loadPal(id); if (gone) return; const pal = new a.Pal(id, a.PALS[id]); pals.current[id] = pal; view.add(pal); wake.current(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); setLive((l) => [...l, id]); if (id === frontOf(ring.current.turn)) pal.play([{ after: 0.4, react: 'wave', emotion: 'happy' }, { after: 3, emotion: 'neutral' }]); }
+      setTimeout(() => { if (!gone) engine.start(); }, 1200); // the voice is large, so it starts only after everything on screen is ready
     };
     const timer = setTimeout(() => { begin().catch(() => { view?.dispose(); view = null; pals.current = {}; setLive([]); }); }, 60);
-    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(frame); watch.disconnect(); document.removeEventListener('visibilitychange', wake.current); removeEventListener('pointermove', look); cv.removeEventListener('webglcontextlost', lost); view?.dispose(); pals.current = {}; };
+    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(frame); watch.disconnect(); eye.disconnect(); document.removeEventListener('visibilitychange', wake.current); removeEventListener('pointermove', look); cv.removeEventListener('webglcontextlost', lost); view?.dispose(); pals.current = {}; };
   }, []);
 
   const down = (e: PointerEvent) => { if (!e.isPrimary || e.button) return; const r = ring.current; swiped.current = false; r.drag = { id: e.pointerId, x: e.clientX, from: Math.round(r.target), at: r.turn, moved: false, lastX: e.clientX, lastT: e.timeStamp, speed: 0 }; };
@@ -58,7 +60,7 @@ export function Home() {
     <section className={css.home} style={{ '--pal': PALS[front].accent } as CSSProperties} aria-label="Pick a pal">
       <header className={css.top}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link href="/"><img src="/logo/logo.svg" alt="Pobbo & Pals" width={300} height={84} /></Link>
+        <Link href="/"><img src="/logo/logo.svg" alt="Pobbo & Pals" width={893} height={162} /></Link>
         <Link href="/grown-ups">For grown-ups</Link>
       </header>
       <h1 className={css.ask}>Who do you want to talk to?</h1>
