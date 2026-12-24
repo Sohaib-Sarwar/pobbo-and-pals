@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pick a story</title><link rel="icon" type="image/svg+xml" href="logo/favicon.svg"><link rel="stylesheet" href="look.css">
+<style>
+#home{position:fixed;z-index:2;top:clamp(14px,2.4vw,30px);left:clamp(14px,2.6vw,38px);width:clamp(56px,4.6vw,68px);aspect-ratio:1}#home img{width:84%;height:84%}
+body{overflow:auto}main{min-height:100%;display:grid;grid-template-columns:minmax(280px,.8fr) 1.5fr;align-items:center;padding:clamp(20px,3vw,40px) clamp(20px,5vw,84px)}
+.pal{position:relative;height:min(74vh,620px)}.pal canvas#stage{position:absolute}
+.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3.4vh,34px) clamp(10px,2vw,30px)}
+.stories button{display:grid;justify-items:center;gap:6px;font-weight:700;font-size:clamp(18px,1.55vw,23px);line-height:1.15;text-wrap:balance;border-radius:28px;padding:10px 6px}
+.stories img{width:clamp(110px,min(13vw,24vh),196px);height:auto;aspect-ratio:1;transition:transform .28s cubic-bezier(.3,1.7,.5,1)}.stories button:hover img,.stories button:focus-visible img{transform:translateY(-6px) rotate(-3deg) scale(1.05)}.stories button:active img{transform:scale(.95)}
+@media (max-aspect-ratio:1/1){main{grid-template-columns:1fr;align-content:start;gap:4px;padding-top:20px}.pal{height:25vh}.stories{grid-template-columns:repeat(2,1fr);gap:0 10px}.stories button{padding:4px;gap:2px;font-size:17px}.stories img{width:min(32vw,13.5vh)}}
+</style><button id="home" class="round" aria-label="Go home"></button><main><div class="pal"><canvas id="stage" aria-hidden="true"></canvas></div><div class="stories" id="stories" role="group" aria-label="Pick a story"></div></main>
+<script type="module">
+import { createStage } from './stage.js'; import { Pal, loadPals } from './puppet.js'; import { PALS } from './pals.js'; import { icon } from './icons.js'; import { STORIES } from './stories.js';
+const q = new URLSearchParams(location.search), id = q.get('pal') ?? 'pobbo', $ = (i) => document.getElementById(i), still = q.has('still'); $('home').innerHTML = icon('home'); $('home').onclick = () => (location.href = 'dashboard.html'); document.documentElement.style.setProperty('--pal', PALS[id].accent);
+await loadPals([id]); const st = createStage($('stage')), pal = new Pal(id, PALS[id]); pal.autoTalk = false; st.add(pal);
+const size = () => { const r = $('stage').getBoundingClientRect(); st.size(r.width, r.height); st.camera.fov = r.width / r.height < 0.85 ? 29 : 21; st.camera.position.set(0, 1.7, 9.6); st.camera.lookAt(0, 1.3, 0); st.camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+STORIES.forEach((s) => { const b = document.createElement('button'); b.innerHTML = icon(s.icon); b.append(s.title); b.onpointerenter = b.onfocus = () => { pal.setExpression(s.face); const a = $('stage').getBoundingClientRect(), r = b.getBoundingClientRect(); pal.lookAt(Math.min(1, (r.x - a.right) / 700 + 0.5), ((a.y + a.height * 0.4 - r.y - r.height / 2) / innerHeight) * 1.4); }; $('stories').append(b); });
+if (still) { pal.look = { x: 0.6, y: 0 }; pal.setExpression('happy'); pal.settle('wave'); st.render(); document.fonts.ready.then(() => (window.__ready = true)); } else { let last = performance.now(); pal.play([{ after: 0.3, react: 'wave', emotion: 'happy' }]); const loop = (now) => { pal.update((now - last) / 1000); last = now; st.render(); window.__ready = true; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script></html>
