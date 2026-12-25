@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Form
 import { Actor } from '@/lib/avatar/actor';
 import { PALS } from '@/lib/avatar/pals';
 import { askPal } from '@/lib/chat/client';
-import { BrowserEars } from '@/lib/speech/ears';
+import { hearing } from '@/lib/speech/hearing';
+import { BestEars } from '@/lib/speech/localEars';
 import { engine } from '@/lib/speech/engine';
 import { PalVoice } from '@/lib/speech/palVoice';
 import { Conversation, type TurnTiming, type View } from '@/lib/state/conversation';
@@ -29,10 +30,11 @@ export function Talk({ id, mode = 'chat' }: { id: PalId; mode?: 'chat' | 'story'
   const [view, setView] = useState<View>({ phase: 'idle', caption: null, micBlocked: false, replies: 0 }), [asking, setAsking] = useState(false), [typing, setTyping] = useState(false), [story, setStory] = useState<StoryId>(), [timing, setTiming] = useState<TurnTiming>(), [hud, setHud] = useState(false), [over, setOver] = useState(false), { minutes, subtitles } = useSettings();
 
   useEffect(() => {
-    const voice = new PalVoice(id), ears = new BrowserEars(), c = new Conversation({ pal: id, mode, story, ears, voice, body: actor, ask: askPal, sessionId: crypto.randomUUID(), show: setView, timing: setTiming, get keepListening() { return readSettings().keepListening; } }); talk.current = c; actor.speakWith((dt) => voice.mouth(dt)); const look = setTimeout(() => { setHud(new URLSearchParams(location.search).has('hud')); if (!ears.works) setTyping(true); }, 0); voice.warm(); void fetch('/api/chat', { method: 'HEAD' }).catch(() => {});
+    const voice = new PalVoice(id), ears = new BestEars(), c = new Conversation({ pal: id, mode, story, ears, voice, body: actor, ask: askPal, sessionId: crypto.randomUUID(), show: setView, timing: setTiming, get keepListening() { return readSettings().keepListening; } }); talk.current = c; actor.speakWith((dt) => voice.mouth(dt)); const look = setTimeout(() => { setHud(new URLSearchParams(location.search).has('hud')); if (!ears.works) setTyping(true); }, 0); voice.warm(); hearing.start(); void fetch('/api/chat', { method: 'HEAD' }).catch(() => {});
     const hi = setTimeout(() => { if (story) c.submit('Please tell me the story!', { quietly: true }); else if (c.fresh && navigator.userActivation?.hasBeenActive) { actor.react('wave'); c.hello(); } }, story ? 0 : 500); return () => { clearTimeout(look); clearTimeout(hi); c.close(); voice.close(); };
   }, [id, mode, story, actor]);
 
+  useEffect(() => { if (!hud) return; const t = setInterval(() => { (window as { __pobbo?: unknown }).__pobbo = { voice: engine.state, speed: engine.speed, ears: hearing.state, earsMs: hearing.ms }; }, 300); return () => clearInterval(t); }, [hud]);
   // Play time, chosen by a grown-up. The pal finishes by falling asleep.
   useEffect(() => { if (!minutes || over) return; const t = setTimeout(() => { setOver(true); void talk.current?.bedtime(); }, minutes * 60_000); return () => clearTimeout(t); }, [minutes, over]);
   // A story picked on the landing page
@@ -71,7 +73,7 @@ export function Talk({ id, mode = 'chat' }: { id: PalId; mode?: 'chat' | 'story'
         </div>
       )}
       {over && view.phase === 'sleeping' && <div className={css.over}><p>{PALS[id].name} is asleep. See you later!</p><Gate onPass={() => { setOver(false); talk.current?.touch('stretch'); }} /></div>}
-      {hud && <output className={css.hud}>{timing ? `first word ${Math.round(timing.firstWordMs)} ms, model ${timing.ttftMs} ms, ${timing.model}, voice ${engine.state} x${engine.speed.toFixed(2)}` : 'no replies yet'}</output>}
+      {hud && <output className={css.hud}>{timing ? `first word ${Math.round(timing.firstWordMs)} ms, model ${timing.ttftMs} ms, ${timing.model}, voice ${engine.state} x${engine.speed.toFixed(2)}, ears ${hearing.state} ${Math.round(hearing.ms)} ms` : 'no replies yet'}</output>}
       {asking && <GrownUpCard onYes={() => { setAsking(false); waiting.current?.(); waiting.current = null; }} onNo={() => { setAsking(false); waiting.current = null; }} />}
     </main>
   );

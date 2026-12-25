@@ -2,7 +2,7 @@
 export const COLOURS: Readonly<Record<string, string | null>> = { red: '#d8574c', orange: '#e58a3e', yellow: '#e6bd4c', green: null, blue: '#4f8ccb', purple: '#8d70bf', pink: '#e591ad', brown: '#9c7050', black: '#4d535c', white: '#eceee8', grey: '#9aa3a8', turquoise: '#46a9a4', rainbow: 'rainbow' };
 const WORDS: Readonly<Record<string, string>> = { gray: 'grey', violet: 'purple', lilac: 'purple', teal: 'turquoise', aqua: 'turquoise', cyan: 'turquoise', gold: 'yellow', golden: 'yellow' };
 const NAMES = [...Object.keys(COLOURS), ...Object.keys(WORDS)], ONE = new RegExp(`\\b(${NAMES.join('|')})\\b`, 'g');
-const ASKS = /\b(turn|turning|be|become|change|changing|switch|go|make|paint|colou?r|colou?rs|into|show me|can you|could you|do)\b/, SELF = /\b(change|switch|new|different|another|other)\b.*\bcolou?rs?\b|\bcolou?rs?\b.*\b(change|switch)\b/;
+const ASKS = /\b(turn|turned|turning|changed|be|become|change|changing|switch|go|make|paint|colou?r|colou?rs|into|show me|can you|could you|do)\b/, SELF = /\b(change|switch|new|different|another|other)\b.*\bcolou?rs?\b|\bcolou?rs?\b.*\b(change|switch)\b/;
 const NOT = /\b(don'?t|do not|never|stop)\b/, ABOUT_OTHER = /\b(my|his|her|their|mum'?s|mom'?s|dad'?s|the|a|an)\s+(\w+\s+)?(is|are|was|were)\b|\b(i|we|they)\s+(like|love|have|had|saw|see)\b|\b(why|what|which|how|where)\b/;
 
 /** What colour, if any, is the child asking for? Returns a colour name, 'surprise', or null. */

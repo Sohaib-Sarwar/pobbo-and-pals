@@ -9,6 +9,7 @@ import { HELLO, met } from '@/lib/pals/lines';
 import { SHUT } from '@/lib/speech/mouth';
 import type { PalVoice } from '@/lib/speech/palVoice';
 import { engine } from '@/lib/speech/engine';
+import { hearing } from '@/lib/speech/hearing';
 import { Icon } from './Icon';
 import { SettingsButton } from './Settings';
 import css from './home.module.css';
@@ -50,7 +51,7 @@ export function Home() {
       const a = await import('@/lib/avatar'); if (gone) return; view = a.createStage(cv); view.size(w, h);
       for (const id of [frontOf(ring.current.turn), ...RING].filter((x, i, all) => all.indexOf(x) === i)) { await a.loadPal(id); if (gone) return; const pal = new a.Pal(id, a.PALS[id]); pals.current[id] = pal; view.add(pal); wake.current(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); setLive((l) => [...l, id]); if (id === frontOf(ring.current.turn)) pal.play([{ after: 0.4, react: 'wave', emotion: 'happy' }, { after: 3, emotion: 'neutral' }]); }
       const { PalVoice } = await import('@/lib/speech/palVoice'); if (gone) return; for (const id of RING) { const v = new PalVoice(id, true); v.bring(HELLO[id][0]!); voices.current[id] = v; }
-      setTimeout(() => { if (!gone) engine.start(); }, 1200); // the voice is large, so it starts only after everything on screen is ready
+      setTimeout(() => { if (!gone) { engine.start(); hearing.start(); } }, 1200); // the voice is large, so it starts only after everything on screen is ready
     };
     const timer = setTimeout(() => { begin().catch(() => { view?.dispose(); view = null; pals.current = {}; setLive([]); }); }, 60);
     return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(frame); watch.disconnect(); eye.disconnect(); document.removeEventListener('visibilitychange', wake.current); removeEventListener('pointermove', look); cv.removeEventListener('webglcontextlost', lost); view?.dispose(); pals.current = {}; talking.current?.stop.abort(); for (const v of Object.values(voices.current)) v.close(); voices.current = {}; };

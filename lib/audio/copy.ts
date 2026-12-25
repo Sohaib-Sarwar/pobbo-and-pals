@@ -1,17 +1,9 @@
 import { lipsAt, SHUT, type Mouth } from '../speech/mouth';
 import { stretch, tidy } from './funny';
+import { SpeechGate } from './gate';
 import { trackFromSound } from './mouthFromSound';
 
 export interface CopyEvents { heard(): void; playing(): void; done(why: 'played' | 'quiet' | 'blocked'): void }
-/** When the child is talking and when they have stopped. Adapts to the noise in the room. */
-export class SpeechGate {
-  #floor = 0.01; #voice = 0; #quiet = 0; started = false;
-  /** Returns 'stop' once the child has spoken and then been quiet for 0.7 s. */
-  push(level: number, dt: number): 'wait' | 'talking' | 'stop' {
-    const loud = level > Math.max(0.018, this.#floor * 2.6); if (!loud) this.#floor += (level - this.#floor) * Math.min(1, dt * 2);
-    if (loud) { this.#voice += dt; this.#quiet = 0; if (this.#voice > 0.12) this.started = true; } else { this.#quiet += dt; if (!this.started) this.#voice = 0; } return !this.started ? 'wait' : this.#quiet > 0.7 ? 'stop' : 'talking';
-  }
-}
 /** Copy me: records in memory only, plays it back higher at the same speed, then forgets it (FR-7.1, FR-7.2). Nothing is uploaded. */
 export class CopyMe {
   #ctx: AudioContext | null = null; #stream: MediaStream | null = null; #run = 0; #mouth: (() => Mouth) | null = null; level = 0;
