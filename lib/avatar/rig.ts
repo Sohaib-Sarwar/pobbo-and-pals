@@ -91,7 +91,7 @@ export class Pal {
     mix(POSES[this.#pose], 1); if (this.#emotion !== 'neutral' && this.#pose !== 'sleeping') { mix(FACES[this.#emotion], this.#strength); a.lid -= drowsy * 0.35; }
     if (this.#reaction) mix(this.#reaction.def.f(this.#reaction.t), 1);
     if (this.#pose === 'speaking' && !this.#reaction && !this.still && ['neutral', 'happy', 'thinking', 'sleepy'].includes(this.#emotion)) { const s = this.#t * 1.1, one = smooth(Math.sin(s), 0.1, 0.8), two = smooth(-Math.sin(s), 0.1, 0.8), beat = Math.sin(this.#t * 5.3) * 0.16; place('hR', ['talk', 1, beat * one], one * 0.8); place('hL', ['talk', 1, beat * two], two * 0.8); }
-    if (this.#pose === 'speaking') { a.open = Math.max(a.open * 0.15, this.#mouth.open); a.round = this.#mouth.round; a.mw *= 1 - 0.3 * this.#mouth.round + 0.12 * this.#mouth.wide; a.nod -= this.#mouth.open * 0.03; }
+    if (this.#pose === 'speaking') { a.open = this.#mouth.open; a.round = this.#mouth.round; a.mw *= 1 - 0.3 * this.#mouth.round + 0.12 * this.#mouth.wide; a.nod -= this.#mouth.open * 0.03; }
     if (['idle', 'listening', 'speaking'].includes(this.#pose) && !this.#reaction && !this.still) { a.gx += this.#look.x * 0.6; a.gy += this.#look.y * 0.5; a.turn += this.#look.x * 0.2; a.nod -= this.#look.y * 0.09; }
     return a;
   }
@@ -102,7 +102,7 @@ export class Pal {
     if (this.#reaction && !this.#reaction.frozen && (this.#reaction.t += dt) > this.#reaction.def.length) this.#reaction = null;
     const a = this.#target(), v = this.#v, vel = this.#vel, steps = Math.max(1, Math.ceil(dt * 120)), h = dt / steps; // small fixed steps keep the springs stable on slow devices
     for (const k of Object.keys(v) as Key[]) {
-      const isArm = ARMS.has(k), isBody = BODY.has(k), w = k === 'ear' ? 13 : isArm ? (k[2] === 'a' ? 13 : 11) : isBody ? 15 : k === 'open' || k === 'round' ? 45 : 19, z = k === 'ear' ? 0.32 : isArm ? 0.74 : isBody ? 0.55 : 1;
+      const isArm = ARMS.has(k), isBody = BODY.has(k), w = k === 'ear' ? 13 : isArm ? (k[2] === 'a' ? 13 : 11) : isBody ? 15 : k === 'open' || k === 'round' ? 45 : k === 'mw' ? 32 : 19, z = k === 'ear' ? 0.32 : isArm ? 0.74 : isBody ? 0.55 : 1;
       for (let i = 0; i < steps; i++) { vel[k] += ((a[k] - v[k]) * w * w - 2 * z * w * vel[k]) * h; v[k] += vel[k] * h; }
     }
     const s = this.#sway; for (let i = 0; i < steps; i++) { s.v += (-s.a * 60 - s.v * 4 - (vel.tilt + vel.turn * 0.7 + vel.sq * 1.5) * 9) * h; s.a = clamp(s.a + s.v * h, -0.5, 0.5); }

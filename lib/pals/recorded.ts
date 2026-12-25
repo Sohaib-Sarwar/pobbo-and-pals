@@ -8,4 +8,4 @@ import { OPENERS, SOUNDS } from './openers';
 export function recordedLines(pal: PalId): { whole: readonly Sentence[]; openers: readonly Sentence[]; sounds: readonly Sentence[] } {
   return { whole: [...HELLO[pal], WAKE, FUZZY, ...AWAY.flat(), ...BEDTIME, ...Object.values(CANNED).flat(), REDIRECT, ...(pal === 'ziggy' ? Object.keys(COLOURS).flatMap(colourLines) : [])], openers: OPENERS, sounds: SOUNDS };
 }
-export const clipKey = (text: string) => text.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+export { clipKey } from './key';
