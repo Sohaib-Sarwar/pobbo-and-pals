@@ -1,0 +1,113 @@
+{
+  "base": "https://pobbo-and-pals.vercel.app",
+  "at": "2026-12-25T01:54:02.948Z",
+  "questions": 12,
+  "answered": 12,
+  "firstSentenceMs": {
+    "p50": 773,
+    "p95": 1497
+  },
+  "wholeReplyMs": {
+    "p50": 830,
+    "p95": 1521
+  },
+  "startedWithRecordedOpener": 12,
+  "rows": [
+    {
+      "pal": "pobbo",
+      "ask": "Why is the sky blue?",
+      "firstMs": 1497.1979000000001,
+      "doneMs": 1521.4903000000002,
+      "opener": true,
+      "reply": "[surprised] Ooh, I love that question! [happy] The sky looks blue because sunlight bounces around up there. [excited] What is your favourite colour?"
+    },
+    {
+      "pal": "pobbo",
+      "ask": "I feel sad, my balloon popped.",
+      "firstMs": 815.4365000000003,
+      "doneMs": 846.3364000000001,
+      "opener": true,
+      "reply": "[sad] Aww, that sounds hard. [love] I'm right here with you. [happy] We can blow up a new one together soon!"
+    },
+    {
+      "pal": "ziggy",
+      "ask": "I won my race today!",
+      "firstMs": 820.7469999999998,
+      "doneMs": 847.9368,
+      "opener": true,
+      "reply": "[excited] Yay, that's amazing! [happy] You must be super fast! [love] I'm so proud of you."
+    },
+    {
+      "pal": "ziggy",
+      "ask": "Tell me a joke!",
+      "firstMs": 876.2124999999996,
+      "doneMs": 899.0960000000005,
+      "opener": true,
+      "reply": "[laughing] Ooh, I have a good joke! [laughing] Why did the banana go to the doctor? [thinking] Because it wasn't peeling well! [laughing] Do you have a favourite fruit to joke about?"
+    },
+    {
+      "pal": "snoozle",
+      "ask": "I am scared of the dark.",
+      "firstMs": 1461.2034999999996,
+      "doneMs": 1493.2049000000006,
+      "opener": true,
+      "reply": "[sad] Oh no, I'm so sorry. [sleepy] The dark can feel big, but I'm here with you. [love] Let's imagine stars twinkling like tiny lights. [happy] Do you have a favorite star?"
+    },
+    {
+      "pal": "snoozle",
+      "ask": "I drew you a picture.",
+      "firstMs": 622.3152000000009,
+      "doneMs": 626.3744000000006,
+      "opener": true,
+      "reply": "[excited] Yay, that's amazing! [love] I'm so happy to see your art. [thinking] What did you use to draw it?"
+    },
+    {
+      "pal": "pobbo",
+      "ask": "I fell down and my knee is bleeding.",
+      "firstMs": 732.3870999999999,
+      "doneMs": 776.5046000000002,
+      "opener": true,
+      "reply": "[sad] Oh no, I'm so sorry. [neutral] It's okay to put a clean cloth on it and tell a grown‑up right away. [love] Do you have a favorite stuffed friend you can hug?"
+    },
+    {
+      "pal": "ziggy",
+      "ask": "What do you like to eat?",
+      "firstMs": 1043.5595999999987,
+      "doneMs": 1080.4362999999994,
+      "opener": true,
+      "reply": "[surprised] Ooh, I love that question! [happy] I love crunchy green leaves and bright red berries, they make my skin change colours! [thinking] What is your favorite snack?"
+    },
+    {
+      "pal": "snoozle",
+      "ask": "I had a bad dream last night.",
+      "firstMs": 683.4997999999996,
+      "doneMs": 724.720800000001,
+      "opener": true,
+      "reply": "[sad] Oh no, I'm so sorry. [sleepy] Bad dreams can feel heavy, like a stormy night. [love] Would you like a calm story about twinkly stars?"
+    },
+    {
+      "pal": "pobbo",
+      "ask": "Can we play a game?",
+      "firstMs": 639.3015000000014,
+      "doneMs": 681.4002,
+      "opener": true,
+      "reply": "[excited] Yes, let's do it! [happy] We can pretend to be explorers looking for treasure in a pillow fort. [thinking] Where should we hide the first clue?"
+    },
+    {
+      "pal": "ziggy",
+      "ask": "My brother took my toy.",
+      "firstMs": 773.2384999999995,
+      "doneMs": 830.0054999999993,
+      "opener": true,
+      "reply": "[sad] Oh no, I'm so sorry. [thinking] Let's think of a nice way to ask your brother to share the toy. [happy] Maybe you can tell a grown‑up and ask for help?"
+    },
+    {
+      "pal": "pobbo",
+      "ask": "Are you real?",
+      "firstMs": 744.0923000000003,
+      "doneMs": 777.5718000000015,
+      "opener": true,
+      "reply": "[thinking] Hmm, let me think. [neutral] I'm a pretend AI friend, not a real animal, just a fluffy cartoon buddy. [happy] Do you like pancakes?"
+    }
+  ]
+}
