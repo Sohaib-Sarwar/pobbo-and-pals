@@ -21,3 +21,4 @@ next-env.d.ts
 public/voice/kokoro.web.js
 public/voice/ort/
 public/voice/voices/
+AGENTS.md

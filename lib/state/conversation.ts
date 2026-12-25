@@ -5,7 +5,7 @@ import { trim } from '../chat/client';
 import { colourRequest, surprise } from '../avatar/colours';
 import type { Reaction } from '../avatar/expressions';
 import { empathyFor } from '../llm/mood';
-import { AWAY, BEDTIME, colourLines, FUZZY, HELLO } from '../pals/lines';
+import { AWAY, BEDTIME, colourLines, FUZZY, HELLO, met } from '../pals/lines';
 import type { Ears } from '../speech/ears';
 import type { Voice } from '../speech/voice';
 import type { StoryId } from '../stories';
@@ -26,7 +26,8 @@ export class Conversation {
 
   /** Nothing has been said yet. */
   get fresh() { return this.#view.phase === 'idle' && !this.#view.caption && !this.#history.length; }
-  hello() { void this.#speak(HELLO[this.p.pal], { then: 'idle' }); }
+  /** Says its name only if it has not already done so on the home page. */
+  hello() { const { pal } = this.p, known = met.has(pal); met.add(pal); void this.#speak(known ? HELLO[pal].slice(1) : HELLO[pal], { then: 'idle' }); }
   /** The big round button. */
   mic() {
     const { phase } = this.#view;

@@ -3,7 +3,7 @@
 .home{left:var(--gutter);width:clamp(54px,4.6vw,68px)}
 .side{right:var(--gutter);display:grid;gap:14px}.side :global(.round){width:clamp(54px,4.6vw,68px)}
 .stage{--size:min(calc(100cqh - 22px),124cqw,900px);position:relative;container-type:size;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.stage img{position:absolute;max-width:none;width:var(--size);height:var(--size);left:calc(50cqw - var(--size) / 2);bottom:calc((100cqh - 22px - var(--size)) * .35)}
+.stage img{position:absolute;max-width:none;width:var(--size);height:calc(var(--size) * 1.1);left:calc(50cqw - var(--size) / 2);bottom:calc((100cqh - 22px - var(--size)) * .35)}
 .stage canvas{position:absolute;inset:0;width:100%;height:calc(100% + 44px);pointer-events:none;opacity:0}
 .live canvas{opacity:1}.live img{opacity:0}
 .words{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(8px,1.6vh,18px);padding:clamp(4px,1vh,12px) var(--gutter) clamp(14px,3.2vh,34px)}
@@ -36,7 +36,7 @@
 .card{position:fixed;inset:0;margin:auto;width:min(calc(100vw - 28px),520px);max-height:calc(100svh - 24px);overflow:auto;border:0;border-radius:28px;background:var(--paper);color:var(--ink);padding:clamp(20px,4vw,34px)}
 .card::backdrop{background:rgb(29 51 61/.55)}
 .card h2{font-size:clamp(23px,3.2vw,30px);line-height:1.12;font-weight:800;margin-bottom:14px}
-.card ul{list-style:none;padding:0;display:grid;gap:11px;font-size:17px;line-height:1.4}
+.card ul{list-style:none;padding:0;display:grid;gap:14px;font-size:18px;line-height:1.35;font-weight:500}.card li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:center}.card li svg{width:28px;color:var(--pal)}
 .card .yes{width:100%;margin-top:20px;min-height:58px;border-radius:30px;background:var(--pal);color:#fff;font-size:20px;font-weight:800}
 .card p{display:flex;justify-content:space-between;margin-top:8px;color:var(--quiet);font-size:17px}.card p>*{padding:12px 6px;text-decoration:underline;text-underline-offset:4px}
 @media (max-width:480px){.sub,.long{height:112px}.sub{font-size:22px}.long{font-size:18px}}

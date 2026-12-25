@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { Icon } from './Icon';
 import css from './talk.module.css';
 
 const KEY = 'pobbo.agreed.v1';
@@ -10,15 +11,15 @@ export function GrownUpCard({ onYes, onNo }: { onYes: () => void; onNo: () => vo
   const box = useRef<HTMLDialogElement>(null); useEffect(() => { const d = box.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
   return (
     <dialog ref={box} className={css.card} aria-labelledby="card-title" onCancel={(e) => { e.preventDefault(); onNo(); }}>
-      <h2 id="card-title">A quick note for a grown-up</h2>
+      <h2 id="card-title">Is a grown-up here?</h2>
       <ul>
-        <li><b>Listening:</b> your browser turns speech into words. In Chrome, Google does this.</li>
-        <li><b>Answering:</b> the words go to an open-source AI on Groq. Phone numbers, emails and addresses are hidden first when we spot them.</li>
-        <li><b>Keeping:</b> we do not save recordings or conversations.</li>
-        <li><b>Pretend:</b> pals are not real, and the AI can make mistakes. Please stay nearby.</li>
+        <li><Icon name="mute" />Your browser turns speech into text. In Chrome, Google does this.</li>
+        <li><Icon name="code" />The text goes to an open-source AI on Groq.</li>
+        <li><Icon name="bin" />We save nothing.</li>
+        <li><Icon name="alert" />Pals are pretend and can be wrong. Stay nearby.</li>
       </ul>
-      <button type="button" className={css.yes} onClick={() => { try { localStorage.setItem(KEY, 'yes'); } catch { /* private window: ask again next time */ } onYes(); }}>I am a grown-up, let’s talk</button>
-      <p><button type="button" onClick={onNo}>Not now</button><Link href="/grown-ups">Read more</Link></p>
+      <button type="button" className={css.yes} onClick={() => { try { localStorage.setItem(KEY, 'yes'); } catch { /* private window: ask again next time */ } onYes(); }}>Yes, let’s talk</button>
+      <p><button type="button" onClick={onNo}>Not now</button><Link href="/grown-ups">Privacy</Link></p>
     </dialog>
   );
 }
