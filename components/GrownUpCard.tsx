@@ -13,7 +13,7 @@ export function GrownUpCard({ onYes, onNo }: { onYes: () => void; onNo: () => vo
     <dialog ref={box} className={css.card} aria-labelledby="card-title" onCancel={(e) => { e.preventDefault(); onNo(); }}>
       <h2 id="card-title">Is a grown-up here?</h2>
       <ul>
-        <li><Icon name="mute" />Your browser turns speech into text. In Chrome, Google does this.</li>
+        <li><Icon name="mute" />Speech becomes text on your computer. On phones, and at first, the browser does it. In Chrome, that is Google.</li>
         <li><Icon name="code" />The text goes to an open-source AI on Groq.</li>
         <li><Icon name="bin" />We save nothing.</li>
         <li><Icon name="alert" />Pals are pretend and can be wrong. Stay nearby.</li>
