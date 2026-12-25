@@ -11,7 +11,7 @@ export default function Page() {
       <Home />
       <div className={css.page}>
         <TryIt />
-        <footer className={css.foot}><div><ul className={css.facts}>{FACTS.map(([icon, text]) => <li key={icon}><Icon name={icon} />{text}</li>)}</ul><nav aria-label="More"><Link href="/grown-ups">For grown-ups</Link><a href="https://github.com/Sohaib-Sarwar/pobbo-and-pals">GitHub</a></nav></div></footer>
+        <footer className={css.foot}><div><ul className={css.facts}>{FACTS.map(([icon, text]) => <li key={icon}><Icon name={icon} />{text}</li>)}</ul><nav aria-label="More"><Link href="/grown-ups">For grown-ups</Link><Link href="/film">Film</Link><a href="https://github.com/Sohaib-Sarwar/pobbo-and-pals">GitHub</a></nav></div></footer>
       </div>
     </main>
   );
