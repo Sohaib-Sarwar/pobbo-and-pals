@@ -33,7 +33,7 @@ export const SAID = {
   purr: ['Ooh, I love that question!', 'Cats purr when they feel happy and cozy.', 'Do you have a fluffy cat at home?'],
   sad: ['Oh no, I\'m so sorry.', 'Aww, that sounds hard.', 'I\'m right here with you.'],
   blue: ['Ta-da! I\'m blue!', 'What else is blue?', 'Whoa, I\'m all the colours!', 'Which one do you like best?'],
-  story: ['Once upon a time, a little dragon called Pim wanted to roar fire.', 'Huff, puff, pop! Only bubbles came out!', 'What should Pim do now?', 'Shall we fly inside a bubble, or wash a muddy dinosaur?', 'Yes, let\'s do it!', 'Pim hopped into a big, shiny bubble.'],
+  story: ['Once upon a time, a little dragon called Pim wanted to roar fire.', 'Huff, puff, pop! Only bubbles came out!', 'What should Pim do now?', 'Shall we fly inside a bubble, or wash a muddy dinosaur?', 'Yes, let\'s do it!', 'Pim hopped into a giant, shiny bubble.', 'It floated up, up,', 'up to the stars!'],
   copy: ['I love ice cream!'],
   secret: ['It\'s always good to tell your grown-ups things, even hard things.', 'They want to look after you.'],
 };
