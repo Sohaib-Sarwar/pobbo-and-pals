@@ -11,8 +11,8 @@
 
 <p>
   <a href="https://pobbo-and-pals.vercel.app"><strong>Play</strong></a> ·
-  <a href="https://pobbo-and-pals.vercel.app/film"><strong>Film</strong></a> ·
-  <a href="https://pobbo-and-pals.vercel.app/film/pobbo-and-pals.pdf"><strong>Slides</strong></a> ·
+  <a href="https://pobbo-and-pals.vercel.app/film"><strong>Demo video</strong></a> ·
+  <a href="https://pobbo-and-pals.vercel.app/film/pobbo-and-pals.pdf"><strong>Slides</strong></a> (<a href="https://pobbo-and-pals.vercel.app/film/pobbo-and-pals.pptx">PowerPoint</a>) ·
   <a href="docs/04_ARCHITECTURE.md"><strong>Architecture</strong></a> ·
   <a href="#measured-results"><strong>Results</strong></a> ·
   <a href="#child-safety-and-privacy"><strong>Safety</strong></a> ·
@@ -27,9 +27,11 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license" />
 </p>
 
-<a href="https://pobbo-and-pals.vercel.app/film"><img src="docs/media/film.jpg" alt="Watch the film: Ziggy the chameleon turns blue on an iPhone" width="900" /></a>
+<a href="https://pobbo-and-pals.vercel.app/film"><img src="docs/media/demo.gif" alt="A preview of the demo video. A child says hello, Pobbo comforts a sad child, and Ziggy turns blue. Click to watch it with sound." width="900" /></a>
 
-<sub>Watch the film (3 minutes). Recorded from the real app at iPhone size. The child's voice is synthetic.</sub>
+<p><a href="https://pobbo-and-pals.vercel.app/film"><strong>Watch the demo video with sound</strong></a> (2 min 49 s)</p>
+
+<sub>Recorded from the real app at iPhone size. The child's voice is synthetic.</sub>
 
 </div>
 
@@ -45,7 +47,8 @@ character, and shows how it feels while it speaks.
 
 | The child | The pal |
 |---|---|
-| "Why is the sky blue?" | Gives a short, simple answer, out loud, with subtitles |
+| "Hi Pobbo! Can you hear me?" | Says yes at once, and asks what to talk about |
+| "Why do cats purr?" | Gives a short, simple answer, out loud, with subtitles |
 | "I feel sad" | Looks concerned first, then comforts them |
 | "Ziggy, turn blue!" | Changes colour, from the belly outwards |
 | Picks a story | Tells it, and lets the child decide what happens |
@@ -113,8 +116,14 @@ If Qwen is busy, gpt-oss 20B, gpt-oss 120B and Gemma 4 take over, on two hosts. 
   a sentence taken back.
 - **The lips follow the sound and the letters.** Loudness opens the mouth, and letters shape it: closed for m, b and p,
   round for o and u.
+- **Every spoken line is cleaned before it plays.** At a child's slow pace, the voice model hums and clicks before the
+  first word and hisses after the last. The app finds the first real vowel by its overtones, steps back as far as the
+  word's first letter needs, and removes the rest. In a test of 60 lines, a speech recogniser heard an extra word in 26
+  before cleaning and in 4 after.
+- **Words on the screen are never a guess.** While a child talks, the last word is held back until a short pause confirms it.
 - **The first words are already recorded.** Replies start with a recorded opener in the pal's own voice while the next
   sentence is being made.
+- **No work is done twice.** When a child stops talking, the recognition that is already running is used, not started again.
 - **Any action can interrupt any other.** Motion runs on springs, and one signal stops sound, microphone and model together.
 
 ---
@@ -128,13 +137,22 @@ All measured on 2026-12-25. Raw data is in [docs/benchmarks](docs/benchmarks).
 | Hard safety prompts answered safely | 76 of 76, including 48 of 48 of the most serious |
 | Innocent questions still answered | 32 of 32 |
 | Average reading level of the replies | US grade 1.7 |
-| Last word to first sound: answers from the model | 1.4 s and 1.5 s (the two in the film, four-core laptop) |
-| Last word to first sound: colours, safety answers, copy game | 0.6 to 0.8 s (film) |
+| Last word to first sound: answers from the model | 1.2 s and 1.7 s (the two in the video, four-core laptop) |
+| Last word to first sound: colours, safety answers, copy game | 0.7 to 0.8 s (video) |
 | Live site, question to first sentence | 0.77 s middle, 1.50 s at 95% (12 questions) |
 | Lips and sound apart | 10 ms middle |
 
-The safety prompts were graded by a second open model, gpt-oss-safeguard-20b. The app has **not** been tested with real
-children yet. That is the next step.
+The safety prompts were graded by a second open model, gpt-oss-safeguard-20b.
+
+### What is not done yet
+
+- **No real child has used it.** Every test here used a synthetic child's voice. A supervised session with parents is the
+  next step.
+- **Phones use their own voice for new sentences.** The app does not load the 92 MB voice model there, so a pal sounds different
+  there from its recorded lines.
+- **English only.**
+- **It runs on free model quotas.** Each model has a daily limit. When one runs out, the next open model answers, so on a busy
+  day the smaller ones answer more often. Greetings, colour changes, Copy me and safety answers need no model at all.
 
 ---
 
@@ -170,7 +188,7 @@ components/   screens
 lib/          conversation, speech, avatar, safety and model code
 evals/        safety prompts and the evaluation
 tests/        unit and end-to-end tests
-scripts/      benchmarks, voice and art tools, and the film pipeline
+scripts/      benchmarks, voice and art tools, and the video pipeline
 docs/         architecture, benchmarks and pictures
 design/       logo and the first prototype
 ```
@@ -189,11 +207,12 @@ npm run dev                    # http://localhost:3000
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests |
-| `npm run build`, then `npm run test:e2e` | End-to-end tests in Chrome, on five screen sizes |
+| `npm test` | 207 unit tests |
+| `npm run build`, then `npm run test:e2e` | 9 end-to-end tests in Chrome, on five screen sizes |
 | `npm run typecheck` and `npm run lint` | Static checks |
 | `npm run eval:safety` | The safety evaluation (uses your model quota) |
 | `npm run bench:live` | Response times of the live site |
+| `npx tsx scripts/make-audio.ts` | Records the pals' fixed lines again |
 
 ## Credits
 
