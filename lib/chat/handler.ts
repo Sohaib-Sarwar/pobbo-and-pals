@@ -9,7 +9,8 @@ import { checkInput, isRisky, outputIsSafe } from '../safety/filter';
 import { maskPersonal } from '../safety/pii';
 import { sign, verifyHistory, type Scope } from '../safety/signing';
 import { empathyFor } from '../llm/mood';
-import { CARING, OPENERS, TRICKY } from '../pals/openers';
+import { asksIfHeard, greets, HEARD } from '../pals/lines';
+import { CARING, OPENERS, OPENERS_BY_MOMENT, TRICKY } from '../pals/openers';
 import { clipKey } from '../pals/key';
 
 const heard = (list: readonly Sentence[]) => { const keys = new Set(list.map((o) => clipKey(o.text))); return (text: string) => keys.has(clipKey(text)); }, isOpener = heard(OPENERS), isCaring = heard(CARING);
@@ -54,6 +55,7 @@ export function createChatHandler({ router, secret, enabled, limit, now = Date.n
         };
         const category = checkInput(latest.text); if (category) { CANNED[category].forEach(say); return finish('fixed', 'fixed', null, false); }
         const tale = mode === 'story' && !before.length ? STORIES.find((t) => t.id === story) : undefined; if (tale) { tale.begin.forEach(say); return finish('fixed', 'fixed', null, false); }
+        if (mode === 'chat' && asksIfHeard(latest.text)) { HEARD.forEach(say); return finish('fixed', 'fixed', null, false); }
         if (!enabled) return finish('unavailable', 'off', null, false);
         if (limit && !limit(req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown')) return finish('unavailable', 'limit', null, false);
         const mine = maskPersonal(latest.text), history = verifyHistory(scope, before).filter((m) => m.role === 'assistant' || !checkInput(m.content)).map((m) => (m.role === 'user' ? { ...m, content: maskPersonal(m.content).text } : m));
@@ -62,11 +64,13 @@ export function createChatHandler({ router, secret, enabled, limit, now = Date.n
           const opened = await router.open({ maxTokens: mode === 'chat' ? 140 : 220, messages: [{ role: 'system', content: systemPrompt({ pal, mode, story, sharedPrivate: mine.found }) }, ...history, { role: 'user', content: mine.text }] }, stop.signal);
           if (!opened) return finish('unavailable', model, null, false);
           ({ model, failover } = opened); ttft = opened.ttftMs; const parser = new ReplyParser(mode === 'chat' ? 4 : 7);
-          const better = empathyFor(mine.text) === 'sad' ? CARING[0]! : isRisky(mine.text) ? TRICKY : null;
+          const better = empathyFor(mine.text) === 'sad' ? CARING[0]! : isRisky(mine.text) ? TRICKY : greets(mine.text) ? OPENERS_BY_MOMENT['says hello'][0] : null;
           // An upset child always hears a caring first line, whatever the model picked.
           const check = (made: Sentence) => { const s = !count && better && isOpener(made.text) && !isCaring(made.text) ? better : made; const first = soFar.trim(); if (count === 1 && (first === s.text || (isOpener(first) && isOpener(s.text) && (first === TRICKY.text || !isCaring(s.text))))) return true; if (outputIsSafe(s.text, soFar)) { say(s); return true; } say(REDIRECT); return false; };
           for await (const chunk of opened.text) { for (const s of parser.push(chunk)) if (!check(s)) return finish('redirected', model, ttft, failover); if (parser.full || stop.signal.aborted) break; }
           for (const s of parser.end()) if (!check(s)) return finish('redirected', model, ttft, failover);
+          // Opening words alone are not an answer, so the pal always goes on.
+          const only = soFar.trim(); if (count === 1 && isOpener(only)) say(isCaring(only) && only !== CARING[2]!.text ? CARING[2]! : HEARD[1]!);
           finish(count ? 'reply' : 'unavailable', model, ttft, failover);
         } catch { finish(count ? 'reply' : 'unavailable', model, ttft, failover); }
       },

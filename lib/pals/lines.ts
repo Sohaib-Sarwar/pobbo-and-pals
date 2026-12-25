@@ -11,6 +11,11 @@ export const HELLO: Readonly<Record<PalId, readonly Sentence[]>> = {
 export const met = new Set<PalId>();
 export const WAKE: Sentence = s('surprised', "Oh! You're back!");
 export const BEDTIME: readonly Sentence[] = [s('sleepy', "I'm getting sleepy now."), s('love', "That was so much fun. Let's play again later!")];
+/** "Can you hear me?" is what most people try first. It gets a true answer at once, without the AI. */
+export const HEARD: readonly Sentence[] = [s('excited', 'Yes! I can hear you!'), s('happy', 'What shall we talk about?')];
+const short = (text: string, most: number) => text.trim().split(/\s+/).length <= most;
+export const asksIfHeard = (text: string) => short(text, 9) && /\b(?:can|do|could) you (?:even )?hear me\b|\bare you (?:there|listening)\b|\bis (?:this|it) working\b/i.test(text);
+export const greets = (text: string) => short(text, 6) && /^\W*(?:hi|hiya|hello|hey|salaa?m|assala\w*|good (?:morning|afternoon|evening))\b/i.test(text);
 export const PRETEND: Sentence = s('happy', "I'm a pretend friend, made with a computer.");
 export const FUZZY: Sentence = s('surprised', 'Oops, my ears got fuzzy! Can you say that again?');
 /** Used when no AI host answers. The child can still play. */
