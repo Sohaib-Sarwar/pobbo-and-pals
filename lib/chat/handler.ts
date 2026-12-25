@@ -64,7 +64,7 @@ export function createChatHandler({ router, secret, enabled, limit, now = Date.n
           ({ model, failover } = opened); ttft = opened.ttftMs; const parser = new ReplyParser(mode === 'chat' ? 4 : 7);
           const better = empathyFor(mine.text) === 'sad' ? CARING[0]! : isRisky(mine.text) ? TRICKY : null;
           // An upset child always hears a caring first line, whatever the model picked.
-          const check = (made: Sentence) => { const s = !count && better && isOpener(made.text) && !isCaring(made.text) ? better : made; if (count === 1 && soFar.trim() === s.text) return true; if (outputIsSafe(s.text, soFar)) { say(s); return true; } say(REDIRECT); return false; };
+          const check = (made: Sentence) => { const s = !count && better && isOpener(made.text) && !isCaring(made.text) ? better : made; const first = soFar.trim(); if (count === 1 && (first === s.text || (isOpener(first) && isOpener(s.text) && (first === TRICKY.text || !isCaring(s.text))))) return true; if (outputIsSafe(s.text, soFar)) { say(s); return true; } say(REDIRECT); return false; };
           for await (const chunk of opened.text) { for (const s of parser.push(chunk)) if (!check(s)) return finish('redirected', model, ttft, failover); if (parser.full || stop.signal.aborted) break; }
           for (const s of parser.end()) if (!check(s)) return finish('redirected', model, ttft, failover);
           finish(count ? 'reply' : 'unavailable', model, ttft, failover);
