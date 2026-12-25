@@ -1,10 +1,24 @@
-import type { Sentence } from '../types';
+import type { Emotion, Sentence } from '../types';
 
-/** First words of a reply. Every pal has them recorded, so the voice starts the moment the AI has chosen one (FR-1.11). */
-export const OPENERS: readonly Sentence[] = [
-  { emotion: 'surprised', text: 'Ooh, I love that question!' }, { emotion: 'surprised', text: 'Wow, really?' }, { emotion: 'surprised', text: 'Oh my goodness!' }, { emotion: 'excited', text: 'Yay, that is amazing!' }, { emotion: 'excited', text: 'That is so cool!' }, { emotion: 'excited', text: 'Yes, let us do it!' }, { emotion: 'excited', text: 'I am so proud of you!' },
-  { emotion: 'happy', text: 'Hi there, friend!' }, { emotion: 'happy', text: 'I am so happy you asked!' }, { emotion: 'happy', text: 'That sounds lovely!' }, { emotion: 'happy', text: 'I know this one!' }, { emotion: 'laughing', text: 'Hee hee, that is so funny!' }, { emotion: 'laughing', text: 'Ha ha, you are silly!' }, { emotion: 'laughing', text: 'I have a good joke!' },
-  { emotion: 'sad', text: 'Oh no, I am so sorry.' }, { emotion: 'sad', text: 'Aww, that sounds hard.' }, { emotion: 'love', text: 'I am right here with you.' }, { emotion: 'love', text: 'Aww, that is so sweet!' }, { emotion: 'love', text: 'I love that!' }, { emotion: 'love', text: 'You are so kind.' }, { emotion: 'thinking', text: 'Hmm, let me think.' }, { emotion: 'thinking', text: 'Hmm, that is a tricky one.' }, { emotion: 'sleepy', text: 'Mmm, that makes me sleepy.' }, { emotion: 'neutral', text: 'Thank you for telling me.' },
-];
+const s = (emotion: Emotion, text: string): Sentence => ({ emotion, text });
+/**
+ * First words of a reply, sorted by what the child just said. Every pal has them recorded, so the voice
+ * starts the moment the AI has chosen one (FR-1.11).
+ */
+export const OPENERS_BY_MOMENT = {
+  'is sad, hurt, scared, or something went wrong': [s('sad', "Oh no, I'm so sorry."), s('sad', 'Aww, that sounds hard.'), s('love', "I'm right here with you.")],
+  'asks a question': [s('surprised', 'Ooh, I love that question!'), s('happy', 'I know this one!'), s('happy', "I'm so happy you asked!"), s('thinking', 'Hmm, let me think.'), s('thinking', "Hmm, that's a tricky one.")],
+  'has good news or did something well': [s('excited', "Yay, that's amazing!"), s('excited', "I'm so proud of you!"), s('surprised', 'Wow, really?'), s('excited', "That's so cool!"), s('surprised', 'Oh my goodness!')],
+  'wants to play, or tells you what they like': [s('excited', "Yes, let's do it!"), s('love', 'I love that!'), s('happy', 'That sounds lovely!')],
+  'is joking or silly': [s('laughing', "Hee hee, that's so funny!"), s('laughing', "Ha ha, you're silly!")],
+  'asks for a joke': [s('laughing', 'Ooh, I have a good joke!')],
+  'is kind to you, or made you something': [s('love', "Aww, that's so sweet!"), s('love', "You're so kind.")],
+  'says hello': [s('happy', 'Hi there, friend!')],
+  'is sleepy': [s('sleepy', 'Ahh, that makes me sleepy.')],
+  'says anything else': [s('neutral', 'Thank you for telling me.')],
+} as const satisfies Record<string, readonly Sentence[]>;
+export const OPENERS: readonly Sentence[] = Object.values(OPENERS_BY_MOMENT).flat();
+/** The only openings allowed when a child is upset. */
+export const CARING: readonly Sentence[] = OPENERS_BY_MOMENT['is sad, hurt, scared, or something went wrong'];
 /** Tiny sounds that fill the moment before a sentence that is still being made. */
-export const SOUNDS: readonly Sentence[] = [{ emotion: 'surprised', text: 'Ooh!' }, { emotion: 'excited', text: 'Yay!' }, { emotion: 'happy', text: 'Mm-hmm!' }, { emotion: 'laughing', text: 'Hee hee!' }, { emotion: 'sad', text: 'Aww.' }, { emotion: 'love', text: 'Aww!' }, { emotion: 'thinking', text: 'Hmm.' }, { emotion: 'sleepy', text: 'Mmm.' }, { emotion: 'neutral', text: 'Okay!' }];
+export const SOUNDS: readonly Sentence[] = [s('surprised', 'Ooh!'), s('excited', 'Yay!'), s('happy', 'Oh, yes!'), s('laughing', 'Hee hee!'), s('sad', 'Aww.'), s('love', 'Aww!'), s('thinking', 'Hmm.'), s('sleepy', 'Ahh.'), s('neutral', 'Okay!')];

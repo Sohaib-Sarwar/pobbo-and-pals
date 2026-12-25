@@ -12,8 +12,9 @@ const RULES: readonly [Emotion, RegExp][] = [
 /** The feeling in a piece of text, or null when nothing stands out. */
 export const moodOf = (text: string): Emotion | null => RULES.find(([, re]) => re.test(text))?.[0] ?? null;
 
+const UPSET = /\b(popped|broke|broken|ruined|fell (down|over|off)|got hurt|ouch|bullied|mean to me|made fun|took my|stole my|sick|poorly|(bad dream|nightmare)s?|worried|nervous|angry|mad at|got lost|can'?t find|nobody (wants|plays)|won'?t play)\b/i;
 /** The face a pal shows while thinking about what the child said (FR-5.5). Only feelings that need care change it. */
 export function empathyFor(childSaid: string): Emotion | null {
   if (/\b(not|isn'?t|don'?t|never) (feel(ing)? )?(sad|scared|lonely|hurt|afraid)\b/i.test(childSaid)) return null;
-  const mood = moodOf(childSaid); return mood === 'sad' || mood === 'love' || mood === 'laughing' || mood === 'excited' ? mood : null;
+  if (/\blost (my|a) tooth\b/i.test(childSaid)) return 'excited'; if (UPSET.test(childSaid)) return 'sad'; const mood = moodOf(childSaid); return mood === 'sad' || mood === 'love' || mood === 'laughing' || mood === 'excited' ? mood : null;
 }
