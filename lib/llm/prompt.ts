@@ -35,7 +35,7 @@ export interface PromptOptions { readonly pal: PalId; readonly mode: Mode; reado
 export function systemPrompt({ pal, mode, story, sharedPrivate }: PromptOptions): string {
   const s = mode === 'story' ? STORIES.find((x) => x.id === story) : undefined;
   const modeText = mode === 'chat' ? 'You are chatting with the child.' : s
-    ? `You are telling the story "${s.title}" together with the child. The problem: ${s.problem} Invite the child to say "${s.join}" with you. First, tell the beginning and ask the child to choose: "${s.choices[0][0]}" or "${s.choices[1][0]}". When they choose, make their choice matter, then finish. The ending: ${s.ending} Nothing scary happens, and the whole story takes two or three turns.`
+    ? `You are telling the story "${s.title}" together with the child. The problem: ${s.problem} Invite the child to say "${s.join}" with you. The beginning has been told, and the child was asked to choose: "${s.choices[0][0]}" or "${s.choices[1][0]}". When they choose, make their choice matter, then finish. The ending: ${s.ending} Nothing scary happens, and the whole story takes two or three turns.`
     : 'You are telling a short, cosy, funny story together with the child. Ask them to choose what happens next. Nothing scary happens.';
   return [PALS[pal], SAFETY, modeText, FORMAT.replace('OPENERS', MOMENTS).replace('LIMIT', mode === 'chat' ? '3 short sentences after the opener, about 30 words' : '5 short sentences, about 60 words'), sharedPrivate ? 'The child just shared something private. Kindly tell them they do not need to share that, then carry on.' : ''].filter(Boolean).join('\n\n');
 }

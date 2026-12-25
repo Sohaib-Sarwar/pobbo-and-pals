@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EMOTIONS, MODES, PAL_IDS, type ChatEvent, type Sentence } from '../types';
-import { STORY_IDS } from '../stories';
+import { STORIES, STORY_IDS } from '../stories';
 import { ReplyParser } from '../llm/replyParser';
 import { systemPrompt } from '../llm/prompt';
 import type { Router } from '../llm/router';
@@ -20,7 +20,7 @@ const bodySchema = z.strictObject({ sessionId: z.string().regex(/^[\w-]{16,64}$/
 
 /** What we log: no field here can hold anything a child or a pal said (FR-12.4). */
 export interface TurnLog { readonly event: 'turn'; readonly outcome: 'reply' | 'fixed' | 'redirected' | 'unavailable' | 'cancelled'; readonly model: string; readonly ttftMs: number | null; readonly totalMs: number; readonly sentences: number; readonly failover: boolean }
-export interface ChatDeps { readonly router: Router; readonly secret: string; readonly enabled: boolean; readonly now?: () => number; readonly log?: (entry: TurnLog) => void }
+export interface ChatDeps { readonly router: Router; readonly secret: string; readonly enabled: boolean; /** Whether this visitor may ask the model again. */ readonly limit?: (who: string) => boolean; readonly now?: () => number; readonly log?: (entry: TurnLog) => void }
 
 const refuse = (status: number, error: string) => Response.json({ error }, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -31,8 +31,9 @@ async function readBody(req: Request): Promise<string | null> {
   return Buffer.concat(parts).toString('utf8');
 }
 
-export function createChatHandler({ router, secret, enabled, now = Date.now, log = (e) => console.log(JSON.stringify(e)) }: ChatDeps) {
+export function createChatHandler({ router, secret, enabled, limit, now = Date.now, log = (e) => console.log(JSON.stringify(e)) }: ChatDeps) {
   return async function handle(req: Request): Promise<Response> {
+    if (req.headers.get('sec-fetch-site') === 'cross-site') return refuse(403, 'not from here');
     if (!(req.headers.get('content-type') ?? '').includes('application/json')) return refuse(415, 'json only');
     const raw = await readBody(req); if (raw === null) return refuse(413, 'too large');
     let json: unknown; try { json = JSON.parse(raw); } catch { return refuse(400, 'bad json'); }
@@ -52,7 +53,9 @@ export function createChatHandler({ router, secret, enabled, now = Date.now, log
           send(outcome === 'unavailable' ? { type: 'unavailable' } : { type: 'done', ttftMs, model, failover }); log({ event: 'turn', outcome: stop.signal.aborted ? 'cancelled' : outcome, model, ttftMs, totalMs: now() - started, sentences: count, failover }); try { out.close(); } catch { /* the child left */ }
         };
         const category = checkInput(latest.text); if (category) { CANNED[category].forEach(say); return finish('fixed', 'fixed', null, false); }
+        const tale = mode === 'story' && !before.length ? STORIES.find((t) => t.id === story) : undefined; if (tale) { tale.begin.forEach(say); return finish('fixed', 'fixed', null, false); }
         if (!enabled) return finish('unavailable', 'off', null, false);
+        if (limit && !limit(req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown')) return finish('unavailable', 'limit', null, false);
         const mine = maskPersonal(latest.text), history = verifyHistory(scope, before).filter((m) => m.role === 'assistant' || !checkInput(m.content)).map((m) => (m.role === 'user' ? { ...m, content: maskPersonal(m.content).text } : m));
         let model = 'none', ttft: number | null = null, failover = false;
         try {

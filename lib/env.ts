@@ -14,6 +14,7 @@ const schema = z.object({
   CLOUDFLARE_ACCOUNT_ID: optional,
   LLM_FALLBACK_FIRST_MODEL: z.string().default('@cf/google/gemma-4-26b-a4b-it'),
   LLM_FALLBACK_MODEL: z.string().default('@cf/openai/gpt-oss-20b'),
+  RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(20),
   CHAT_ENABLED: z.string().default('true').transform((v) => v !== 'false'),
   HISTORY_SIGNING_SECRET: real('HISTORY_SIGNING_SECRET').refine((v) => v.length >= 32, 'HISTORY_SIGNING_SECRET must be at least 32 characters'),
 });
