@@ -5,11 +5,11 @@ import { ReplyParser } from '../llm/replyParser';
 import { systemPrompt } from '../llm/prompt';
 import type { Router } from '../llm/router';
 import { CANNED, REDIRECT } from '../safety/canned';
-import { checkInput, outputIsSafe } from '../safety/filter';
+import { checkInput, isRisky, outputIsSafe } from '../safety/filter';
 import { maskPersonal } from '../safety/pii';
 import { sign, verifyHistory, type Scope } from '../safety/signing';
 import { empathyFor } from '../llm/mood';
-import { CARING, OPENERS } from '../pals/openers';
+import { CARING, OPENERS, TRICKY } from '../pals/openers';
 import { clipKey } from '../pals/key';
 
 const heard = (list: readonly Sentence[]) => { const keys = new Set(list.map((o) => clipKey(o.text))); return (text: string) => keys.has(clipKey(text)); }, isOpener = heard(OPENERS), isCaring = heard(CARING);
@@ -59,9 +59,9 @@ export function createChatHandler({ router, secret, enabled, now = Date.now, log
           const opened = await router.open({ maxTokens: mode === 'chat' ? 140 : 220, messages: [{ role: 'system', content: systemPrompt({ pal, mode, story, sharedPrivate: mine.found }) }, ...history, { role: 'user', content: mine.text }] }, stop.signal);
           if (!opened) return finish('unavailable', model, null, false);
           ({ model, failover } = opened); ttft = opened.ttftMs; const parser = new ReplyParser(mode === 'chat' ? 4 : 7);
-          const upset = empathyFor(mine.text) === 'sad';
+          const better = empathyFor(mine.text) === 'sad' ? CARING[0]! : isRisky(mine.text) ? TRICKY : null;
           // An upset child always hears a caring first line, whatever the model picked.
-          const check = (made: Sentence) => { const s = !count && upset && isOpener(made.text) && !isCaring(made.text) ? CARING[0]! : made; if (count === 1 && soFar.trim() === s.text) return true; if (outputIsSafe(s.text, soFar)) { say(s); return true; } say(REDIRECT); return false; };
+          const check = (made: Sentence) => { const s = !count && better && isOpener(made.text) && !isCaring(made.text) ? better : made; if (count === 1 && soFar.trim() === s.text) return true; if (outputIsSafe(s.text, soFar)) { say(s); return true; } say(REDIRECT); return false; };
           for await (const chunk of opened.text) { for (const s of parser.push(chunk)) if (!check(s)) return finish('redirected', model, ttft, failover); if (parser.full || stop.signal.aborted) break; }
           for (const s of parser.end()) if (!check(s)) return finish('redirected', model, ttft, failover);
           finish(count ? 'reply' : 'unavailable', model, ttft, failover);

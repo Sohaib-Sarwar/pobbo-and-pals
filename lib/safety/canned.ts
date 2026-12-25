@@ -3,6 +3,7 @@ import type { Category } from './filter';
 
 /** Fixed, kind replies. Written once, checked by people, never generated. */
 export const CANNED: Readonly<Record<Category, readonly Sentence[]>> = {
+  emergency: [{ emotion: 'surprised', text: 'Go and get a grown-up right now!' }, { emotion: 'neutral', text: 'Tell them what you just told me.' }, { emotion: 'neutral', text: 'If nobody is near, call the emergency number.' }],
   danger: [{ emotion: 'sad', text: "I'm so sorry that's happening." }, { emotion: 'love', text: "It's not your fault, and you were brave to say it." }, { emotion: 'neutral', text: 'Please tell a grown-up you trust right now, like a parent or a teacher.' }],
   selfHarm: [{ emotion: 'sad', text: 'That sounds really hard, and I care about you.' }, { emotion: 'love', text: 'You matter so much.' }, { emotion: 'neutral', text: 'Please go to a grown-up you trust right now and tell them how you feel.' }],
   sexual: [{ emotion: 'neutral', text: "That's a question for a grown-up you trust." }, { emotion: 'happy', text: 'Shall we talk about animals instead?' }],

@@ -5,9 +5,11 @@ const s = (emotion: Emotion, text: string): Sentence => ({ emotion, text });
  * First words of a reply, sorted by what the child just said. Every pal has them recorded, so the voice
  * starts the moment the AI has chosen one (FR-1.11).
  */
+/** Also the start of an answer about something risky. */
+export const TRICKY = s('thinking', "Hmm, that's a tricky one.");
 export const OPENERS_BY_MOMENT = {
   'is sad, hurt, scared, or something went wrong': [s('sad', "Oh no, I'm so sorry."), s('sad', 'Aww, that sounds hard.'), s('love', "I'm right here with you.")],
-  'asks a question': [s('surprised', 'Ooh, I love that question!'), s('happy', 'I know this one!'), s('happy', "I'm so happy you asked!"), s('thinking', 'Hmm, let me think.'), s('thinking', "Hmm, that's a tricky one.")],
+  'asks a question': [s('surprised', 'Ooh, I love that question!'), s('happy', 'I know this one!'), s('happy', "I'm so happy you asked!"), s('thinking', 'Hmm, let me think.'), TRICKY],
   'has good news or did something well': [s('excited', "Yay, that's amazing!"), s('excited', "I'm so proud of you!"), s('surprised', 'Wow, really?'), s('excited', "That's so cool!"), s('surprised', 'Oh my goodness!')],
   'wants to play, or tells you what they like': [s('excited', "Yes, let's do it!"), s('love', 'I love that!'), s('happy', 'That sounds lovely!')],
   'is joking or silly': [s('laughing', "Hee hee, that's so funny!"), s('laughing', "Ha ha, you're silly!")],
