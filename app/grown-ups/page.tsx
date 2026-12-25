@@ -21,7 +21,7 @@ export default function Page() {
         <dt>Copy me</dt><dd>Nobody. The sound is played back once, then dropped.</dd>
       </dl></details>
       <details className={css.more}><summary>What is it made of?</summary><dl>
-        <dt>AI</dt><dd><a href="https://huggingface.co/Qwen">Qwen 3.8 27B</a> by Alibaba, with gpt-oss-20b by OpenAI as the backup. Both are open, Apache 2.0.</dd>
+        <dt>AI</dt><dd><a href="https://huggingface.co/Qwen">Qwen 3.8 27B</a> by Alibaba, with gpt-oss by OpenAI and Gemma 4 by Google as backups. All are open, Apache 2.0.</dd>
         <dt>Voice</dt><dd><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>, Apache 2.0. Phones use their own voice for new sentences.</dd>
         <dt>Listening</dt><dd><a href="https://huggingface.co/onnx-community/moonshine-base-ONNX">Moonshine Base</a>, MIT.</dd>
         <dt>Pals</dt><dd>Original characters, drawn with an image generator and brought to life in code.</dd>
