@@ -42,10 +42,10 @@ varying vec3 vArm; uniform float uAway; uniform vec2 uIn; // uIn: how far the ar
 #endif
 float lum(vec3 c){ return dot(c, vec3(0.3,0.59,0.11)); }
 
-#ifdef SKIN
-// Repaints only the green skin; the cream belly and every highlight and shadow stay.
 float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+#ifdef SKIN
+// Repaints only the green skin; the cream belly and every highlight and shadow stay.
 vec3 paint(vec3 c, vec4 to){
   vec3 ink = to.rgb; if(to.a>1.5) ink = mix(vec3(0.64), 0.5+0.5*cos(6.2832*(vP.y*0.62+vP.x*0.12-uTime*0.12+vec3(0.0,0.33,0.67))), 0.62);
   float m = 1.0, k = lum(c)/0.585;
@@ -140,7 +140,7 @@ void main(){
   #endif
   #ifdef FACE
     if(vP.y>uTrim.z-0.03&&vP.y<uTrim.w+0.03){ // with an arm folded in front, the empty shoulder follows the body's outline
-      float edge = mix(uTrim.x,uTrim.y,clamp((vP.y-uTrim.z)/(uTrim.w-uTrim.z),0.0,1.0))+0.012*sin(vP.y*95.0)+0.007*sin(vP.y*211.0); t.a *= 1.0-(vP.x<0.0?uTuck.x:uTuck.y)*smoothstep(edge-0.012,edge+0.016,abs(vP.x));
+      float edge = mix(uTrim.x,uTrim.y,clamp((vP.y-uTrim.z)/(uTrim.w-uTrim.z),0.0,1.0))+0.013*(noise(vec2(vP.y*46.0,vP.x>0.0?3.0:9.0))-0.5)+0.010*(noise(vec2(vP.y*170.0,abs(vP.x)*22.0))-0.5); t.a *= 1.0-(vP.x<0.0?uTuck.x:uTuck.y)*smoothstep(edge-0.014,edge+0.014,abs(vP.x));
     }
   #endif
   #ifdef ARM
