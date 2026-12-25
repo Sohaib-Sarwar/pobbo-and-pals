@@ -87,7 +87,13 @@ sequenceDiagram
 
 **A turn ends sooner when the child is finished, and later when not.** After "because", "and" or "the", the pal waits 2.2 times longer.
 
-**The draft is usually the answer.** The first pause (0.17 s) starts a transcription. If nothing more is said, that text is ready before the turn ends.
+**The draft is usually the answer.** The first pause (0.17 s) starts a transcription. If nothing more is said, that text is ready before the turn ends. On a slow laptop it may still be running at that moment: then its result is used, not made again.
+
+**Fixed questions get fixed answers.** "Can you hear me?" is answered without a model, so the first thing a child tries always works.
+
+**The voice is cleaned.** At slow speeds Kokoro hums and clicks for up to a quarter of a second before the first word, and hisses after the last. `firstWord` in `lib/speech/worker/recipes.js` finds the first vowel: it is loud between 450 and 3200 Hz, and either has pitch there or follows a short silence. The hum has neither. It then steps back as far as the first letter needs: 130 ms for a pop, 150 ms for a breath, almost nothing for a vowel. `trim` cuts the hiss and fades both edges. The live voice, the recorded lines and the film share this code.
+
+On 60 lines (36 used for tuning, 24 new), Moonshine heard an extra word at the start of 26 before cleaning and of 4 after. No first word was lost.
 
 **The opener is recorded.** The model is told to start with one of a fixed list of openers. Those are recorded in the pal's own voice, so sound starts while Kokoro makes the next sentence.
 
@@ -185,13 +191,13 @@ All numbers are from 2026-12-25. Sources: `docs/benchmarks/`, and the recordings
 
 | What | Result |
 |---|---|
-| Last word to first sound, answers from the model (film, 2 turns, four-core laptop) | 1.4 s and 1.5 s |
-| Last word to first sound: colour change, fixed answer, copy game (film) | 0.6 s, 0.7 s, 0.8 s |
+| Last word to first sound, answers from the model (film, 2 turns, four-core laptop) | 1.2 s (Qwen) and 1.7 s (gpt-oss 20B) |
+| Last word to first sound: colour change, fixed answer, copy game (film) | 0.7 s, 0.7 s, 0.8 s |
 | Live site, question sent to first checked sentence (12 questions) | 0.77 s middle, 1.50 s at 95% |
 | Qwen on Groq, first word (10 questions) | 0.32 s middle, 0.46 s at 95% |
 | Lips and sound apart | 10 ms middle |
 
-The film used the same Qwen model on Cloudflare, because testing had used up the free daily quota on Groq. For the same reason, most live answers in that run came from gpt-oss 120B. The original target of 1 s is **not** met for answers from the model. The pause that ends a turn and the model's first sentence take most of that time.
+In the film, Qwen on Groq answers "I feel sad". The backup, gpt-oss 20B, answers "Why do cats purr?" and the story choice, because testing had used up Qwen's free daily quota. For the same reason, most live answers in the 12-question run came from gpt-oss 120B. The original target of 1 s is **not** met for answers from the model. The pause that ends a turn and the model's first sentence take most of that time.
 
 ## 11. Decisions
 
