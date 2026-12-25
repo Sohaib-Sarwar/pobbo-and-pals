@@ -15,6 +15,9 @@ export function sourceFor(clip: readonly [string, number, string] | undefined, l
 type Mouths = Record<string, [string, number[]] | undefined>;
 interface Made { readonly audio: AudioBuffer; readonly lips?: Lips | undefined }
 interface Part { readonly text: string; readonly sound: Promise<Made | null> }
+let shared: { ctx: AudioContext; out: AnalyserNode; shape: ReturnType<typeof mouthFromSound> } | null = null;
+/** One audio device for every pal. Opening it can hold the page for almost half a second, so it is opened once, before anyone touches the screen. */
+export function speaker() { if (!shared) { const ctx = new AudioContext({ latencyHint: 'interactive' }), out = ctx.createAnalyser(); out.connect(ctx.destination); shared = { ctx, out, shape: mouthFromSound(out) }; } return shared; }
 /** The face moves on springs that trail by about this long, so the mouth is asked for its shape a little early. */
 const LEAD = 0.05;
 
@@ -24,7 +27,7 @@ export class PalVoice implements Voice {
   constructor(private readonly pal: PalId, private readonly recorded = false) { this.#device = new DeviceVoice(pal); this.#clips = CLIPS[pal]; }
 
   /** Fetch the lines we know we will need, so they play the moment they are wanted. */
-  warm() { engine.start(); void this.#mouths(); const own = Object.values(this.#clips), first = own.filter((c) => c[2] !== 'w').concat(own.slice(0, 5)); for (const [f] of first) void fetch(`/audio/${this.pal}/${f}`, { priority: 'low' }).catch(() => {}); }
+  warm() { engine.start(); setTimeout(speaker, 1200); void this.#mouths(); const own = Object.values(this.#clips), first = own.filter((c) => c[2] !== 'w').concat(own.slice(0, 5)); for (const [f] of first) void fetch(`/audio/${this.pal}/${f}`, { priority: 'low' }).catch(() => {}); }
   /** Bring one recorded line close, so it starts without a wait. */
   bring(line: Sentence) { const c = this.#clips[clipKey(line.text)]; void this.#mouths(); if (c) void fetch(`/audio/${this.pal}/${c[0]}`, { priority: 'low' }).catch(() => {}); }
   prepare(line: Sentence) { const k = line.emotion + line.text; if (!this.#made.has(k)) { if (this.#made.size > 12) this.#made.clear(); this.#made.set(k, this.#parts(line)); } }
@@ -42,9 +45,9 @@ export class PalVoice implements Voice {
     } finally { signal.removeEventListener('abort', stop); this.#quietSince = performance.now(); }
   }
   mouth(dt: number): Mouth { const p = this.#playing; if (!p || !this.#shape || !this.#ctx) return this.#device.mouth(dt); const heard = this.#ctx.currentTime - this.#delay() - p.from; if (p.lips) return lipsAt(p.lips.track, heard + LEAD); const at = heard / p.length; return this.#shape(dt, p.text && at >= 0 && at < 1 ? shapeAt(p.text, at * p.text.length) : undefined); }
-  close() { void this.#ctx?.close().catch(() => {}); this.#ctx = null; }
+  close() { this.#playing = null; }
 
-  #audio(): AudioContext { if (!this.#ctx) { this.#ctx = new AudioContext({ latencyHint: 'interactive' }); this.#out = this.#ctx.createAnalyser(); this.#out.connect(this.#ctx.destination); this.#shape = mouthFromSound(this.#out); } if (this.#ctx.state === 'suspended') void this.#ctx.resume(); return this.#ctx; }
+  #audio(): AudioContext { const s = speaker(); this.#ctx = s.ctx; this.#out = s.out; this.#shape = s.shape; if (s.ctx.state === 'suspended') void s.ctx.resume(); return s.ctx; }
   /** How long sound takes to reach the speaker (long on wireless headphones). */
   #delay() { return this.#ctx ? this.#ctx.outputLatency || this.#ctx.baseLatency || 0 : 0; }
   #mouths() { return (this.#lips ??= fetch(`/audio/${this.pal}/mouths.json`).then((r) => (r.ok ? (r.json() as Promise<Mouths>) : ({} as Mouths))).catch(() => ({}) as Mouths)); }

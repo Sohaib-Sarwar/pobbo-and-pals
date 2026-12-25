@@ -50,7 +50,7 @@ export function Home() {
     const begin = async () => {
       const a = await import('@/lib/avatar'); if (gone) return; view = a.createStage(cv); view.size(w, h);
       for (const id of [frontOf(ring.current.turn), ...RING].filter((x, i, all) => all.indexOf(x) === i)) { await a.loadPal(id); if (gone) return; const pal = new a.Pal(id, a.PALS[id]); pals.current[id] = pal; view.add(pal); wake.current(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); setLive((l) => [...l, id]); if (id === frontOf(ring.current.turn)) pal.play([{ after: 0.4, react: 'wave', emotion: 'happy' }, { after: 3, emotion: 'neutral' }]); }
-      const { PalVoice } = await import('@/lib/speech/palVoice'); if (gone) return; for (const id of RING) { const v = new PalVoice(id, true); v.bring(HELLO[id][0]!); voices.current[id] = v; }
+      const { PalVoice, speaker } = await import('@/lib/speech/palVoice'); if (gone) return; speaker(); for (const id of RING) { const v = new PalVoice(id, true); v.bring(HELLO[id][0]!); voices.current[id] = v; }
       setTimeout(() => { if (!gone) { engine.start(); hearing.start(); } }, 1200); // the voice is large, so it starts only after everything on screen is ready
     };
     const timer = setTimeout(() => { begin().catch(() => { view?.dispose(); view = null; pals.current = {}; setLive([]); }); }, 60);
