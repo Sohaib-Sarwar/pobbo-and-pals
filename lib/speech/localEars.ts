@@ -11,13 +11,16 @@ export const isNoise = (text: string) => !/[a-z0-9]/i.test(text) || /^\W*(\[.*\]
 const LOOP = /(\b[\w']+(?:[\s,.!?]+[\w']+){1,5})(?:[\s,.!?]+\1\b)+/i;
 /** On a very short piece of sound the recogniser can get stuck and repeat a phrase. Such a draft is not shown. */
 export const isLoop = (text: string) => LOOP.test(text);
-const NAMES: readonly [RegExp, string][] = [[/(?:^(?:a|the) )?\b(?:pobbo|pobo|poppo|bobbo)\b/gi, 'Pobbo'], [/(?:^(?:a|the) )?\b(?:ziggy|ziggie|zigi)\b/gi, 'Ziggy'], [/(?:^(?:a|the) )?\b(?:snoozle|snoozel|snuzzle)\b/gi, 'Snoozle']];
-/** Small repairs that never change the meaning: the pals' names, a repeated phrase once, no invented "And" at the start, capitals after a full stop. */
-export const tidy = (text: string) => NAMES.reduce((t, [heard, name]) => t.replace(heard, name), text.trim()).replace(LOOP, '$1').replace(/^and,? (?=(i|i'm|can|why|what|how|do|is|are)\b)/i, '').replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+const NAMES: readonly [RegExp, string][] = [[/(?:^(?:a|the) )?\b(?:pobbo|pobo|poppo|bobbo|pabo|pabbo|pobble)\b/gi, 'Pobbo'], [/(?:^(?:a|the) )?\b(?:ziggy|ziggie|zigi)\b/gi, 'Ziggy'], [/(?:^(?:a|the) )?\b(?:snoozle|snoozel|snuzzle)\b/gi, 'Snoozle']];
+/** Small repairs that never change the meaning: the pals' names, a repeated phrase once, no invented "And" or "But" at the start, capitals after a full stop. */
+export const tidy = (text: string) => NAMES.reduce((t, [heard, name]) => t.replace(heard, name), text.trim()).replace(LOOP, '$1').replace(/^(?:a|as|the),? (?:hi|high|hey),? (?=(?:Pobbo|Ziggy|Snoozle)\b)/i, 'Hi ').replace(/^(?:and|but),? (?=(i|i'm|can|why|what|how|do|is|are)\b)/i, '').replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+
+/** While somebody is still talking, the last word of a draft is often cut in half ("my bal" was once heard as "my butt"). It is shown once there is a pause after it. */
+export const heardSoFar = (text: string) => text.trim().replace(/[\s,.!?]*\S+$/, '');
 
 /** Decides when a turn is over, from blocks of sound. Kept apart from the browser so it can be tested. */
 export class Turn {
-  readonly #gate = new SpeechGate(); readonly #blocks: Float32Array[] = []; #quiet = 0; #voiced = 0; #sinceDraft = 0; #draftAt = -1; #draft = ''; #busy = false; #ended = false; #ms = 0;
+  readonly #gate = new SpeechGate(); readonly #blocks: Float32Array[] = []; #quiet = 0; #voiced = 0; #sinceDraft = 0; #draftAt = -1; #draft = ''; #shown = ''; #busy = false; #ended = false; #ms = 0;
   constructor(private readonly on: EarsEvents, private readonly hear: (sound: Float32Array) => Promise<string | null>, private readonly quietMs = 620, private readonly waitMs = 9000, private readonly longestMs = 14000) {}
   push(block: Float32Array) {
     if (this.#ended) return; let sum = 0; for (const v of block) sum += v * v; const level = Math.sqrt(sum / block.length), state = this.#gate.push(level, MS / 1000), loud = this.#gate.loud; this.#blocks.push(block); this.#ms += MS;
@@ -27,7 +30,7 @@ export class Turn {
     if (!this.#busy && (this.#quiet === 0 ? this.#sinceDraft > 420 && this.#voiced > 800 : this.#quiet > 170 && this.#draftAt < this.#blocks.length - Math.round(this.#quiet / MS))) void this.#write();
     if (this.#quiet > (stillThinking(this.#draft) ? this.quietMs * 2.2 : this.quietMs) || this.#ms > this.longestMs + this.waitMs || this.#blocks.length * MS > this.longestMs) void this.finish();
   }
-  async #write() { this.#busy = true; this.#sinceDraft = 0; const at = this.#blocks.length, text = await this.hear(this.#sound()); this.#busy = false; if (this.#ended || text === null) return; this.#draftAt = at; if (text && !isNoise(text) && !isLoop(text) && text !== this.#draft) { this.#draft = text; this.on.partial(tidy(text)); } }
+  async #write() { this.#busy = true; this.#sinceDraft = 0; const at = this.#blocks.length, talking = this.#quiet === 0, text = await this.hear(this.#sound()); this.#busy = false; if (this.#ended || text === null) return; this.#draftAt = at; if (!text || isNoise(text) || isLoop(text)) return; this.#draft = text; const shown = tidy(talking || this.#quiet < 170 ? heardSoFar(text) : text); if (shown && shown !== this.#shown) this.on.partial((this.#shown = shown)); }
   #sound() { const all = new Float32Array(this.#blocks.length * BLOCK); this.#blocks.forEach((b, i) => all.set(b, i * BLOCK)); return all; }
   async finish() {
     if (this.#ended) return; this.#ended = true; if (!this.#gate.started || this.#voiced < 160) return this.on.end('quiet'); const lastSound = this.#blocks.length - Math.round(this.#quiet / MS); let text = this.#draft; if (this.#draftAt < lastSound || !text) text = (await this.hear(this.#sound())) ?? text;
