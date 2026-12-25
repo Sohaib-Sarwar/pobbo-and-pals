@@ -33,3 +33,4 @@
   .facts{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:space-between;width:100%;gap:10px 14px;font-size:16px}.facts svg{width:21px}.foot nav{width:100%;justify-content:space-between}
 }
 @media (max-height:560px) and (min-width:600px){.try{min-height:0;grid-template:auto auto/minmax(0,1fr) minmax(0,1.2fr)}.stand{min-height:280px}.line{font-size:26px;min-height:1.2em}}
+@media (max-width:360px){.foot nav{gap:10px;font-size:15px}}
