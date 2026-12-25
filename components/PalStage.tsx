@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { Actor } from '@/lib/avatar/actor';
 import type { Reaction } from '@/lib/avatar/expressions';
 import { PALS } from '@/lib/avatar/pals';
@@ -7,6 +7,8 @@ import type { PalId } from '@/lib/types';
 import css from './talk.module.css';
 
 const FRAME = 2.86, FEET = 0.042, TALL = 1.1;
+/** How wide each pal's square is on a narrow screen, so spread hands still fit. In % of the screen. */
+const WIDE: Record<PalId, string> = { pobbo: '106cqw', ziggy: '126cqw', snoozle: '110cqw' };
 /** Which part of the pal was touched, in the pal's own units (FR-8.1). */
 export function zoneAt(id: PalId, x: number, y: number): Reaction | null {
   const p = PALS[id]; if (Math.abs(x) > 1.05 || y < 0 || y > 2.75) return null; if (Math.hypot(x - p.eyes.cx, y - p.nose.y) < 0.15) return 'sneeze'; if (Math.hypot(Math.abs(x) - p.cheeks.x, y - p.cheeks.y) < 0.24) return 'blush'; return y > p.eyes.y + 0.12 ? 'dizzy' : y > p.neck ? 'mischievous' : 'giggle';
@@ -29,7 +31,7 @@ export function PalStage({ id, actor, onTouch, lazy = false }: { id: PalId; acto
   }, [id, actor, lazy]);
   const tap = (e: PointerEvent) => { const r = box.current!.getBoundingClientRect(), i = picture.current!.getBoundingClientRect(), size = i.height / TALL, z = zoneAt(id, ((e.clientX - i.left - i.width / 2) / size) * FRAME, ((i.bottom - size * FEET - e.clientY) / size) * FRAME); if (z && r.width) onTouch(z); };
   return (
-    <div ref={box} className={`${css.stage} ${live ? css.live : ''}`} data-live={live} onPointerDown={tap}>
+    <div ref={box} className={`${css.stage} ${live ? css.live : ''}`} data-live={live} style={{ '--wide': WIDE[id] } as CSSProperties} onPointerDown={tap}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={picture} src={`/pals/${id}-poster.webp`} alt={PALS[id].name} width={720} height={792} draggable={false} fetchPriority="high" />
       <canvas ref={canvas} aria-hidden="true" />
