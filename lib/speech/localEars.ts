@@ -20,7 +20,7 @@ export const heardSoFar = (text: string) => text.trim().replace(/[\s,.!?]*\S+$/,
 
 /** Decides when a turn is over, from blocks of sound. Kept apart from the browser so it can be tested. */
 export class Turn {
-  readonly #gate = new SpeechGate(); readonly #blocks: Float32Array[] = []; #quiet = 0; #voiced = 0; #sinceDraft = 0; #draftAt = -1; #draft = ''; #shown = ''; #busy = false; #ended = false; #ms = 0;
+  readonly #gate = new SpeechGate(); readonly #blocks: Float32Array[] = []; #quiet = 0; #voiced = 0; #sinceDraft = 0; #draftAt = -1; #draft = ''; #shown = ''; #busy = false; #ended = false; #ms = 0; #under: { at: number; text: Promise<string | null> } | null = null;
   constructor(private readonly on: EarsEvents, private readonly hear: (sound: Float32Array) => Promise<string | null>, private readonly quietMs = 620, private readonly waitMs = 9000, private readonly longestMs = 14000) {}
   push(block: Float32Array) {
     if (this.#ended) return; let sum = 0; for (const v of block) sum += v * v; const level = Math.sqrt(sum / block.length), state = this.#gate.push(level, MS / 1000), loud = this.#gate.loud; this.#blocks.push(block); this.#ms += MS;
@@ -30,12 +30,14 @@ export class Turn {
     if (!this.#busy && (this.#quiet === 0 ? this.#sinceDraft > 420 && this.#voiced > 800 : this.#quiet > 170 && this.#draftAt < this.#blocks.length - Math.round(this.#quiet / MS))) void this.#write();
     if (this.#quiet > (stillThinking(this.#draft) ? this.quietMs * 2.2 : this.quietMs) || this.#ms > this.longestMs + this.waitMs || this.#blocks.length * MS > this.longestMs) void this.finish();
   }
-  async #write() { this.#busy = true; this.#sinceDraft = 0; const at = this.#blocks.length, talking = this.#quiet === 0, text = await this.hear(this.#sound()); this.#busy = false; if (this.#ended || text === null) return; this.#draftAt = at; if (!text || isNoise(text) || isLoop(text)) return; this.#draft = text; const shown = tidy(talking || this.#quiet < 170 ? heardSoFar(text) : text); if (shown && shown !== this.#shown) this.on.partial((this.#shown = shown)); }
+  async #write() { this.#busy = true; this.#sinceDraft = 0; const at = this.#blocks.length, talking = this.#quiet === 0; this.#under = { at, text: this.hear(this.#sound()) }; const text = await this.#under.text; this.#busy = false; if (this.#ended || text === null) return; this.#draftAt = at; if (!text || isNoise(text) || isLoop(text)) return; this.#draft = text; const shown = tidy(talking || this.#quiet < 170 ? heardSoFar(text) : text); if (shown && shown !== this.#shown) this.on.partial((this.#shown = shown)); }
   #sound() { const all = new Float32Array(this.#blocks.length * BLOCK); this.#blocks.forEach((b, i) => all.set(b, i * BLOCK)); return all; }
   async finish() {
-    if (this.#ended) return; this.#ended = true; if (!this.#gate.started || this.#voiced < 160) return this.on.end('quiet'); const lastSound = this.#blocks.length - Math.round(this.#quiet / MS); let text = this.#draft; if (this.#draftAt < lastSound || !text) text = (await this.hear(this.#sound())) ?? text;
+    if (this.#ended) return; this.#ended = true; if (!this.#gate.started || this.#voiced < 160) return this.on.end('quiet'); const lastSound = this.#blocks.length - Math.round(this.#quiet / MS); let text = this.#draft; if (this.#draftAt < lastSound || !text) text = (await this.#whole(lastSound)) ?? text;
     if (this.#gone) return; if (isNoise(text)) this.on.end('quiet'); else this.on.final(tidy(text).slice(0, 300));
   }
+  /** The words of the whole turn. A recognition that is under way and already covers the last sound is used, not started again. */
+  async #whole(lastSound: number) { return (this.#under && this.#under.at >= lastSound ? await this.#under.text : null) ?? this.hear(this.#sound()); }
   #gone = false; drop() { this.#ended = this.#gone = true; }
   #end(why: EarsEnd) { this.#ended = true; this.on.end(why); }
 }

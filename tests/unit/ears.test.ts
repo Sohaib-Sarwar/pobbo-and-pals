@@ -16,6 +16,11 @@ describe('listening on the device', () => {
     const log: string[] = []; let calls = 0, ready: (x: string) => void = () => {}; const t = new Turn({ partial: (x) => log.push(x), final: (x) => log.push(x), end: (x) => log.push(x) }, () => (calls++ ? Promise.resolve('Can you keep a secret?') : new Promise<string>((ok) => { ready = ok; }))), say = async (level: number, ms: number) => { for (let i = 0; i < ms / 32; i++) { t.push(block(level)); await flush(); } };
     await say(0.2, 420); await say(0.002, 200); expect(calls).toBe(1); await say(0.2, 200); await say(0.002, 64); ready('Can you keep us?'); await flush(); expect(log).toEqual(['Can you keep']); await say(0.2, 600); await say(0.002, 900); expect(log.at(-1)).toBe('Can you keep a secret?'); expect(log).not.toContain('Can you keep us?');
   });
+  it('does not start again when the last recognition is still running at the end of the turn', async () => {
+    const log: string[] = []; let calls = 0, ready: (x: string) => void = () => {}; const t = new Turn({ partial: (x) => log.push(`p:${x}`), final: (x) => log.push(`f:${x}`), end: (x) => log.push(`e:${x}`) }, () => { calls++; return new Promise((r) => { ready = r; }); });
+    for (let i = 0; i < 24; i++) t.push(block(0.2)); for (let i = 0; i < 24; i++) t.push(block(0.002)); await flush(); const before = calls; ready('why do cats purr'); await flush(); for (let i = 0; i < 24; i++) t.push(block(0.002)); await flush(); ready('why do cats purr'); await flush();
+    expect(before).toBe(1); expect(calls).toBe(1); expect(log.at(-1)).toBe('f:Why do cats purr');
+  });
   it('gives up kindly when nobody speaks', async () => { expect((await talk([[0.002, 9500]])).log).toEqual(['e:quiet']); });
   it('says nothing after it was dropped', async () => { const log: string[] = [], t = new Turn({ partial: (x) => log.push(x), final: (x) => log.push(x), end: (x) => log.push(x) }, () => Promise.resolve('hi there')); for (let i = 0; i < 20; i++) t.push(block(0.2)); t.drop(); for (let i = 0; i < 40; i++) t.push(block(0)); await flush(); expect(log).toEqual([]); });
   it('knows unfinished sentences and noises', () => { expect(stillThinking('I went to the')).toBe(true); expect(stillThinking('I went home.')).toBe(false); expect(isNoise('...')).toBe(true); expect(isNoise('(laughs)')).toBe(true); expect(isNoise('yes')).toBe(false); });
