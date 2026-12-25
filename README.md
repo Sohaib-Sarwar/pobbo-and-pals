@@ -159,7 +159,7 @@ children yet. That is the next step.
 | Characters | three.js with custom shaders and springs |
 | Language model | Qwen 3.8 27B on Groq, backups on Groq and Cloudflare Workers AI |
 | Voice and listening | Kokoro-82M and Moonshine Base in Web Workers (ONNX Runtime Web) |
-| Quality | Vitest, a safety evaluation, live and model benchmarks |
+| Quality | Vitest, Playwright, a safety evaluation, live and model benchmarks |
 | Hosting | Vercel |
 
 ## Repository layout
@@ -169,7 +169,7 @@ app/          pages and the /api/chat endpoint
 components/   screens
 lib/          conversation, speech, avatar, safety and model code
 evals/        safety prompts and the evaluation
-tests/        unit tests
+tests/        unit and end-to-end tests
 scripts/      benchmarks, voice and art tools, and the film pipeline
 docs/         architecture, benchmarks and pictures
 design/       logo and the first prototype
@@ -190,6 +190,7 @@ npm run dev                    # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm test` | Unit tests |
+| `npm run build`, then `npm run test:e2e` | End-to-end tests in Chrome, on five screen sizes |
 | `npm run typecheck` and `npm run lint` | Static checks |
 | `npm run eval:safety` | The safety evaluation (uses your model quota) |
 | `npm run bench:live` | Response times of the live site |
