@@ -2,7 +2,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import { CHILD, NARRATION } from './script.mjs';
 const work = process.argv[2], takes = new Map(), take = (n) => { if (!takes.has(n)) takes.set(n, JSON.parse(fs.readFileSync(path.join(work, 'takes', n, 'take.json'), 'utf8'))); return takes.get(n); };
 const secs = (f) => { const b = fs.readFileSync(f); return (b.length - 44) / 2 / b.readUInt32LE(24); }, mark = (t, n) => { const x = t.notes.find((q) => q.name === n); if (!x) throw new Error(`${t.name}: no mark ${n}`); return x.at; };
-const ends = (t) => t.sounds.map((s, i) => ({ i, at: s.at, text: s.text, end: s.end ?? s.at + (fs.statSync(path.join(work, 'takes', t.name, `sound-${i}.s16`)).size / 2 / s.rate / s.speed) * 1000 }));
+/** A recorded sound and then a new one under the same words: the first is a wordless hum, played while the voice gets ready. */
+const ends = (t) => t.sounds.map((s, i) => ({ i, at: s.at, text: s.text && t.sounds[i + 1]?.text === s.text && s.rate === 48000 && t.sounds[i + 1].rate !== 48000 ? '(happy sound)' : s.text, end: s.end ?? s.at + (fs.statSync(path.join(work, 'takes', t.name, `sound-${i}.s16`)).size / 2 / s.rate / s.speed) * 1000 }));
 /** Loudness, 100 values a second, from 0 to 1: the wave drawn in the slow replay. */
 const wave = (file, rate, head = 0) => { const b = fs.readFileSync(file), s = new Int16Array(b.buffer.slice(b.byteOffset + head, b.byteOffset + b.length - ((b.length - head) % 2))), n = Math.round(rate / 100), out = []; for (let i = 0; i + n <= s.length; i += n) { let m = 0; for (let j = i; j < i + n; j++) m += (s[j] / 32768) ** 2; out.push(Math.sqrt(m / n)); } const top = Math.max(...out); return out.map((v) => +(v / top).toFixed(3)); };
 
@@ -38,7 +39,7 @@ function chat(s, n, line, want) { const k = take(n), child = k.child[0].at, said
   const s = scene('meet', { pal: 'all' }), k = take('hello'), go = mark(k, 'swipe:Snoozle'), zig = mark(k, 'swipe:Ziggy'), back = mark(k, 'swipe:Pobbo'); cam(t, 960, 1.08, 0); const said = tell(s, 'meet', t + 0.5), from = Math.max(k.from, go - (said - 0.6 - t) * 1000), at = t; ground(at + (go - from) / 1000 + 0.18, NIGHT, true); ground(at + (zig - from) / 1000 + 0.18, LEAF); ground(at + (back - from) / 1000 + 0.18, APRICOT); t = play(s, 'hello', from, ends(k).at(-1).end + 350, t); s.end = t;
   const who = ['Snoozle', 'Ziggy', 'Pobbo']; s.names = audio.filter((a) => a.file.startsWith('takes/hello')).map((a, i) => { a.who = who[i]; a.text = ['Hello. I\'m Snoozle.', 'Hey hey! I\'m Ziggy!', 'Hi! I\'m Pobbo!'][i]; return { text: who[i], start: a.at - 0.15, end: a.until + 0.75 }; });
 }
-{ const s = scene('ask', { pal: 'Pobbo' }); cam(t, 1430, 1.02, -8); chat(s, 'purr', 'ask', 2); cam(s.marks['answer:purr'] - 0.7, 1370, 1.6, -4, 1.3); }
+{ const s = scene('ask', { pal: 'Pobbo' }); cam(t, 1430, 1.02, -8); chat(s, 'purr', 'ask', 3); cam(s.marks['answer:purr'] - 0.7, 1370, 1.6, -4, 1.3); }
 { const s = scene('feel', { pal: 'Pobbo', side: 'right' }); cam(t, 500, 1.02, 8); chat(s, 'sad', 'feel', 3); cam(s.marks['answer:sad'] - 0.9, 540, 1.6, 4, 1.4); }
 { // The same answer, slowed down, with the real times
   const s = scene('ray', { pal: 'Pobbo' }), k = take('sad'), c = k.child[0], e = ends(k), net = k.net[0], a0 = c.at - 250, heard = k.words.filter((w) => w.who === 'child' && w.text && w.at > c.at), sound = e[0], got = net.got.find((g) => g.type === 'sentence'); ground(t, INK, true); cam(t, 1605, 1.02, -7, 1);
