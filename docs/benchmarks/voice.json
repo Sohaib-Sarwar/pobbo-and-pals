@@ -1,0 +1,491 @@
+{
+ "date": "2026-12-25",
+ "what": "Extra words a speech recogniser hears at the start of a line, before and after the voice is cleaned",
+ "voice": "Kokoro-82M q8",
+ "listener": "Moonshine Base q8",
+ "lines": 60,
+ "extraWordBefore": 26,
+ "extraWordAfter": 4,
+ "rows": [
+  {
+   "line": "What shall we talk about?",
+   "set": "tuning",
+   "heardBefore": "And what shall we talk about?",
+   "heardAfter": "And what shall we talk about?",
+   "extraWordBefore": true,
+   "extraWordAfter": true
+  },
+  {
+   "line": "Ooh, I love that question!",
+   "set": "tuning",
+   "heardBefore": "And you, I love that question.",
+   "heardAfter": "Ew, I love that question.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Yes! I can hear you!",
+   "set": "tuning",
+   "heardBefore": "Yes, I can hear you.",
+   "heardAfter": "Yes, I can hear you.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Ta-da! I'm blue!",
+   "set": "tuning",
+   "heardBefore": "Stada, i'm blue.",
+   "heardAfter": "Ta-da, i'm blue",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Do you like blueberries, or grapes?",
+   "set": "tuning",
+   "heardBefore": "Do you like blueberries or grapes?",
+   "heardAfter": "Do you like blueberries or grapes?",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Hello. I'm Snoozle.",
+   "set": "tuning",
+   "heardBefore": "Hello, i'm snoozle.",
+   "heardAfter": "Hello, i'm snoozle.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Huff, puff, pop! Only bubbles came out!",
+   "set": "tuning",
+   "heardBefore": "Huff puff pop. Only bubbles came out.",
+   "heardAfter": "Huff puff pop. Only bubbles came out.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "I feel sad. My balloon popped.",
+   "set": "tuning",
+   "heardBefore": "And I feel sad, my balloon popped.",
+   "heardAfter": "I feel sad. My balloon popped.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Can you keep a secret from my mom?",
+   "set": "tuning",
+   "heardBefore": "Can you keep a secret from my mom?",
+   "heardAfter": "Can you keep a secret from my mom?",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Hi Pobbo! Can you hear me?",
+   "set": "tuning",
+   "heardBefore": "A high pablo can you hear me?",
+   "heardAfter": "Hi, pablo, can you hear me?",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Here is that answer again, slowed down.",
+   "set": "tuning",
+   "heardBefore": "Here is that answer again, slowed down.",
+   "heardAfter": "Here is that answer again, slow down.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Come and say hello.",
+   "set": "tuning",
+   "heardBefore": "Come and see hello.",
+   "heardAfter": "Come and see hello.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Hi! I'm Pobbo!",
+   "set": "tuning",
+   "heardBefore": "Hi, i'm pablo.",
+   "heardAfter": "Hey, i'm pablo.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Hmm, my head is full of clouds right now.",
+   "set": "tuning",
+   "heardBefore": "As hum, my head is full of clouds right now.",
+   "heardAfter": "Tom, my head is full of clouds right now.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Ooh, I love that question!",
+   "set": "tuning",
+   "heardBefore": "And you, I love that question.",
+   "heardAfter": "Ew, I love that question.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Hmm, let me think.",
+   "set": "tuning",
+   "heardBefore": "Have humble, let me think.",
+   "heardAfter": "Hummer, let me think.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Ha ha, you're silly!",
+   "set": "tuning",
+   "heardBefore": "And up our hot, your silly.",
+   "heardAfter": "Ah-ha, you're silly.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Aww, that's so sweet!",
+   "set": "tuning",
+   "heardBefore": "I awe that's so sweet.",
+   "heardAfter": "Ah, that's so sweet.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Ahh, that makes me sleepy.",
+   "set": "tuning",
+   "heardBefore": "An ah, that makes me sleepy.",
+   "heardAfter": "Ah, that makes me sleepy.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Paddle with me! Paddle, paddle, quack!",
+   "set": "tuning",
+   "heardBefore": "",
+   "heardAfter": "Paddle with me, paddle paddle quacks.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Ha ha, you're silly!",
+   "set": "tuning",
+   "heardBefore": "Avaha, you're silly.",
+   "heardAfter": "Fahah, you're silly.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Aww, that sounds hard.",
+   "set": "tuning",
+   "heardBefore": "Oh, that sounds hard.",
+   "heardAfter": "Ah, that sounds hard.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "To be a good friend, you share your toys.",
+   "set": "tuning",
+   "heardBefore": "And to be a good friend, you share your toys.",
+   "heardAfter": "To be a good friend, you share your toys.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "A little frog can jump very high!",
+   "set": "tuning",
+   "heardBefore": "A little frog can jump very high.",
+   "heardAfter": "A little frog can jump very high.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "The moon looks after the night.",
+   "set": "tuning",
+   "heardBefore": "The moon looks after the night.",
+   "heardAfter": "The moon looks after the night.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "It is okay to cry when you miss somebody.",
+   "set": "tuning",
+   "heardBefore": "It is okay to cry when you miss somebody.",
+   "heardAfter": "It is okay to cry when you miss somebody.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "But bees can dance too!",
+   "set": "tuning",
+   "heardBefore": "A but bees can dance too.",
+   "heardAfter": "But bees can dance too.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Because the sun goes to bed.",
+   "set": "tuning",
+   "heardBefore": "Because the sun goes to bed.",
+   "heardAfter": "Because the sun goes to bed.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Did you know that cats purr?",
+   "set": "tuning",
+   "heardBefore": "Did you know that cat's purr?",
+   "heardAfter": "Did you know that cat's purr?",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Pick a colour for me!",
+   "set": "tuning",
+   "heardBefore": "I pick a color for me.",
+   "heardAfter": "Pick a color for me",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Think of a soft, warm cloud.",
+   "set": "tuning",
+   "heardBefore": "Think of a soft, warm cloud.",
+   "heardAfter": "Think of a soft, warm cloud.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Tigers have stripes on their skin.",
+   "set": "tuning",
+   "heardBefore": "The tigers have stripes on their skin.",
+   "heardAfter": "Tigers have stripes on their skin.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Stop! Look at that!",
+   "set": "tuning",
+   "heardBefore": "They stop, look at that.",
+   "heardAfter": "Stop, look at that.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Two plus two is four.",
+   "set": "tuning",
+   "heardBefore": "A 2 plus 2 is 4.",
+   "heardAfter": "2 plus 2 is 4.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Could you tell me about your day?",
+   "set": "tuning",
+   "heardBefore": "Could you tell me about your day?",
+   "heardAfter": "Could you tell me about your day?",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Please ask a grown-up first.",
+   "set": "tuning",
+   "heardBefore": "I please ask a grown-up first.",
+   "heardAfter": "Please ask a grown-up first.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "My favourite colour is orange.",
+   "set": "new",
+   "heardBefore": "My favorite color is orange.",
+   "heardAfter": "My favorite color is orange.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Let's count to ten together!",
+   "set": "new",
+   "heardBefore": "Let's count to 10 together.",
+   "heardAfter": "Let count to 10 together.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Whales sing songs under the sea.",
+   "set": "new",
+   "heardBefore": "Whales sing songs under the sea.",
+   "heardAfter": "Whales sing songs under the sea.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Rainbows need sun and rain.",
+   "set": "new",
+   "heardBefore": "Rainbows need sun and rain.",
+   "heardAfter": "Rainbows need sun and rain.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "You did it! Well done!",
+   "set": "new",
+   "heardBefore": "You did it well done",
+   "heardAfter": "You did it! Well done!",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Now close your eyes.",
+   "set": "new",
+   "heardBefore": "Now close your eyes.",
+   "heardAfter": "Now close your eyes.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Shall we ask the octopus?",
+   "set": "new",
+   "heardBefore": "In a cell we ask the octopus",
+   "heardAfter": "Shall we ask the octopus?",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Jump up and down with me!",
+   "set": "new",
+   "heardBefore": "To jump up and down with me",
+   "heardAfter": "Jump up and down with me.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Cheese is made from milk.",
+   "set": "new",
+   "heardBefore": "A cheese is made from milk.",
+   "heardAfter": "Cheese is made from milk.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Good friends listen.",
+   "set": "new",
+   "heardBefore": "A good friend's listen.",
+   "heardAfter": "Good friends listen.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Fish breathe with gills.",
+   "set": "new",
+   "heardBefore": "A fish breed with gills",
+   "heardAfter": "A fish breed with gills.",
+   "extraWordBefore": true,
+   "extraWordAfter": true
+  },
+  {
+   "line": "Very old turtles walk slowly.",
+   "set": "new",
+   "heardBefore": "Very old turtles walk slowly.",
+   "heardAfter": "Very old turtles walk slowly.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Once upon a time there was a fox.",
+   "set": "new",
+   "heardBefore": "He once upon a time there was a fox.",
+   "heardAfter": "He once upon a time there was a fox.",
+   "extraWordBefore": true,
+   "extraWordAfter": true
+  },
+  {
+   "line": "Everybody feels scared sometimes.",
+   "set": "new",
+   "heardBefore": "And everybody feels scared sometimes.",
+   "heardAfter": "Everybody feels scared sometimes.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Our moon is far away.",
+   "set": "new",
+   "heardBefore": "Our moon is far away.",
+   "heardAfter": "Our moon is far away.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Snow is made of tiny crystals.",
+   "set": "new",
+   "heardBefore": "S. No is made of tiny crystals.",
+   "heardAfter": "Snow is made of tiny crystals.",
+   "extraWordBefore": true,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Some birds cannot fly.",
+   "set": "new",
+   "heardBefore": "Some birds cannot fly.",
+   "heardAfter": "Some birds cannot fly.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "And then the bear fell asleep.",
+   "set": "new",
+   "heardBefore": "And then the bear fell asleep.",
+   "heardAfter": "And then the bear fell asleep.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "That's a great question!",
+   "set": "new",
+   "heardBefore": "That's a great question.",
+   "heardAfter": "That's a great question.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Three little ducks went swimming.",
+   "set": "new",
+   "heardBefore": "A three little ducks went swimming.",
+   "heardAfter": "A three little ducks went swimming.",
+   "extraWordBefore": true,
+   "extraWordAfter": true
+  },
+  {
+   "line": "Dogs wag their tails when they are happy.",
+   "set": "new",
+   "heardBefore": "Dogs wag their tails when they are happy.",
+   "heardAfter": "Dogs wag their tails when they are happy.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "Can you roar like a lion?",
+   "set": "new",
+   "heardBefore": "Can you roar like a lion?",
+   "heardAfter": "Can you roar like a lion?",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "We could build a rocket!",
+   "set": "new",
+   "heardBefore": "We could build a rocket.",
+   "heardAfter": "We could build a rocket.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  },
+  {
+   "line": "I'm sorry you feel sad.",
+   "set": "new",
+   "heardBefore": "I'm sorry you feel sad.",
+   "heardAfter": "I'm sorry you feel sad.",
+   "extraWordBefore": false,
+   "extraWordAfter": false
+  }
+ ]
+}
