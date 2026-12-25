@@ -1,5 +1,6 @@
-import { SHUT, type Mouth } from '../speech/mouth';
-import { mouthFromSound } from './mouthFromSound';
+import { lipsAt, SHUT, type Mouth } from '../speech/mouth';
+import { stretch, tidy } from './funny';
+import { trackFromSound } from './mouthFromSound';
 
 export interface CopyEvents { heard(): void; playing(): void; done(why: 'played' | 'quiet' | 'blocked'): void }
 /** When the child is talking and when they have stopped. Adapts to the noise in the room. */
@@ -11,11 +12,11 @@ export class SpeechGate {
     if (loud) { this.#voice += dt; this.#quiet = 0; if (this.#voice > 0.12) this.started = true; } else { this.#quiet += dt; if (!this.started) this.#voice = 0; } return !this.started ? 'wait' : this.#quiet > 0.7 ? 'stop' : 'talking';
   }
 }
-/** Copy me: records in memory only, plays it back higher, then forgets it (FR-7.1, FR-7.2). Nothing is uploaded. */
+/** Copy me: records in memory only, plays it back higher at the same speed, then forgets it (FR-7.1, FR-7.2). Nothing is uploaded. */
 export class CopyMe {
-  #ctx: AudioContext | null = null; #stream: MediaStream | null = null; #run = 0; #mouth: ((dt: number) => Mouth) | null = null; level = 0;
+  #ctx: AudioContext | null = null; #stream: MediaStream | null = null; #run = 0; #mouth: (() => Mouth) | null = null; level = 0;
   constructor(private readonly pitch = 1.45, private readonly maxSeconds = 8, private readonly waitSeconds = 7) {}
-  mouth = (dt: number): Mouth => this.#mouth?.(dt) ?? SHUT;
+  mouth = (): Mouth => this.#mouth?.() ?? SHUT;
   async start(on: CopyEvents) {
     this.stop(); const run = ++this.#run, live = () => run === this.#run; let stream: MediaStream;
     try { this.#ctx ??= new AudioContext(); void this.#ctx.resume(); stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { if (live()) on.done('blocked'); return; }
@@ -26,8 +27,8 @@ export class CopyMe {
       if (s === 'stop' || (spokeAt && t - spokeAt > this.maxSeconds)) return done(true); if (!spokeAt && t > this.waitSeconds) return done(false); setTimeout(tick, 33); }; tick(); });
     const ended = new Promise<void>((r) => { rec.onstop = () => r(); }); if (rec.state !== 'inactive') rec.stop(); await ended; source.disconnect(); this.#release(); if (!live()) return; if (!heard) return on.done('quiet');
     let sound: AudioBuffer; try { sound = await ctx.decodeAudioData(await new Blob(parts, { type: rec.mimeType }).arrayBuffer()); } catch { on.done('quiet'); return; } if (!live()) return;
-    const play = ctx.createBufferSource(), out = ctx.createAnalyser(); play.buffer = sound; play.playbackRate.value = this.pitch; play.connect(out).connect(ctx.destination); this.#mouth = mouthFromSound(out); on.playing();
-    play.onended = () => { this.#mouth = null; if (live()) on.done('played'); }; play.start(0, Math.max(0, spokeAt - 0.35)); this.#cut = () => { play.onended = null; try { play.stop(); } catch { /* ended */ } this.#mouth = null; };
+    const said = tidy(sound.getChannelData(0).slice(), sound.sampleRate, spokeAt), funny = stretch(said, sound.sampleRate, this.pitch), track = trackFromSound(said, sound.sampleRate), play = ctx.createBufferSource(), buffer = ctx.createBuffer(1, funny.length, sound.sampleRate); buffer.copyToChannel(funny, 0); play.buffer = buffer; play.playbackRate.value = this.pitch; play.connect(ctx.destination); const from = ctx.currentTime + 0.01; this.#mouth = () => lipsAt(track, ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - from + 0.05); on.playing();
+    play.onended = () => { this.#mouth = null; if (live()) on.done('played'); }; play.start(from); this.#cut = () => { play.onended = null; try { play.stop(); } catch { /* ended */ } this.#mouth = null; };
   }
   #cut: () => void = () => {};
   stop() { this.#run++; this.#cut(); this.#cut = () => {}; this.#release(); }

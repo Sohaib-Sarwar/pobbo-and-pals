@@ -6,6 +6,8 @@ import { BrowserEars } from '@/lib/speech/ears';
 import { ease, shapeAt, SHUT, wordAt, wordStarts } from '@/lib/speech/mouth';
 import { splitForSpeech, wordTimes } from '@/lib/speech/split';
 import { sourceFor } from '@/lib/speech/palVoice';
+import { stretch, tidy } from '@/lib/audio/funny';
+import { trackFromSound } from '@/lib/audio/mouthFromSound';
 import type { ChatEvent, Turn } from '@/lib/types';
 
 const line = (text: string, emotion = 'happy', index = 0, turn = 1): ChatEvent => ({ type: 'sentence', sentence: { text, emotion: emotion as never, turn, index, sig: 'sig' } }), DONE: ChatEvent = { type: 'done', model: 'm', ttftMs: 9, failover: false };
@@ -30,7 +32,7 @@ describe('conversation', () => {
   it('a second tap while listening uses what was heard', async () => { const t = talk([line('Ok.'), DONE]); t.c.mic(); t.c.mic(); await flush(); expect(t.ears.finished).toBe(1); expect(t.asked[0]!.messages.at(-1)).toEqual({ role: 'user', text: 'half a sent' }); });
   it.each<[string, ChatEvent[] | AskPal, RegExp]>([['no host answers', [{ type: 'unavailable' }], /thinking cap/], ['the network fails', async function* () { yield* []; throw new Error('offline'); }, /thinking cap/], ['nothing usable came back', [DONE], /ears got fuzzy/]])('stays in character when %s', async (_n, events, words) => { const t = talk(events); t.c.submit('hi'); await flush(); expect(t.said.join(' ')).toMatch(words); expect(t.c.view.phase).toBe('idle'); expect(t.body).toContain('do:oops'); });
   it('handles a blocked microphone and silence', async () => { const t = talk([]); t.c.mic(); t.ears.on!.end('blocked'); expect(t.c.view).toMatchObject({ phase: 'idle', micBlocked: true }); t.c.mic(); t.ears.on!.end('quiet'); expect(t.c.view).toMatchObject({ phase: 'idle', micBlocked: false }); t.c.mic(); t.ears.on!.end('broken'); await flush(); expect(t.said[0]).toMatch(/ears got fuzzy/); });
-  it('Ziggy changes colour at once without asking the AI', async () => { const t = talk([DONE], { pal: 'ziggy' }); t.c.submit('Ziggy, turn blue!'); expect(t.body).toContain('colour:blue'); await flush(); expect(t.asked).toHaveLength(0); expect(t.said[0]).toBe('Ta-da! I am blue!'); });
+  it('Ziggy changes colour at once without asking the AI', async () => { const t = talk([DONE], { pal: 'ziggy' }); t.c.submit('Ziggy, turn blue!'); expect(t.body).toContain('colour:blue'); await flush(); expect(t.asked).toHaveLength(0); expect(t.said[0]).toBe("Ta-da! I'm blue!"); });
   it('other pals and plain mentions do not change colour', async () => { const a = talk([line('Nice.'), DONE]); a.c.submit('turn blue'); await flush(); const b = talk([line('Nice.'), DONE], { pal: 'ziggy' }); b.c.submit('my shirt is blue'); await flush(); expect([...a.body, ...b.body].join()).not.toContain('colour:'); });
   it('yawns and falls asleep when nobody plays, and wakes with a stretch', async () => { const t = talk([], { sleepAfterMs: 1000 }); t.c.quiet(); await vi.advanceTimersByTimeAsync(1100); expect(t.body).toContain('do:yawn'); await vi.advanceTimersByTimeAsync(2500); expect(t.c.view.phase).toBe('sleeping'); t.c.touch('giggle'); expect(t.c.view.phase).toBe('idle'); expect(t.body.at(-1)).toBe('do:stretch'); });
   it('a tickle does not cut off a reply', async () => { const t = talk([line('Long.'), DONE]); t.hold(true); t.c.submit('hi'); await flush(); t.c.touch('giggle'); expect(t.c.view.phase).toBe('speaking'); });
@@ -49,4 +51,10 @@ describe('speech parts', () => {
   it('keeps every word and pauses at natural places', () => { const t = 'Sunlight is made of lots of hidden colours, and the blue ones bounce around the most, so they fill the whole wide sky above you!', p = splitForSpeech(t); expect(p.join(' ')).toBe(t); expect(p.length).toBeGreaterThan(1); expect(p[0]).toMatch(/,$/); for (const x of p) expect(x.split(' ').length).toBeGreaterThanOrEqual(4); expect(splitForSpeech('Short and sweet.')).toEqual(['Short and sweet.']); });
   it('word times start at zero, rise, and end before the sound does', () => { const w = wordTimes('Hi there, my friend!', 2); expect(w[0]).toBe(0); expect([...w].sort((a, b) => a - b)).toEqual(w); expect(w.at(-1)!).toBeLessThan(2); });
   it('never mixes two voices in one reply', () => { expect(sourceFor(['a', 1, 'w'], false)).toBe('recorded'); expect(sourceFor(['a', 1, 'o'], false)).toBe('device'); expect(sourceFor(['a', 1, 'o'], true)).toBe('recorded'); expect(sourceFor(undefined, true)).toBe('live'); expect(sourceFor(undefined, false)).toBe('device'); });
+});
+describe('copy game sound', () => {
+  const rate = 16000, tone = (hz: number, s: number) => Float32Array.from({ length: rate * s }, (_, i) => 0.05 * Math.sin((2 * Math.PI * hz * i) / rate)), flips = (x: Float32Array) => x.reduce((n, v, i) => n + (i && v * x[i - 1]! < 0 ? 1 : 0), 0) / 2 / (x.length / rate);
+  it('gets longer without changing the pitch', () => { const y = stretch(tone(220, 1), rate, 1.4); expect(y.length / rate).toBeCloseTo(1.4, 2); expect(Math.abs(flips(y) - 220)).toBeLessThan(8); });
+  it('cuts the silence and lifts a quiet voice', () => { const x = new Float32Array(rate * 3); x.set(tone(220, 1), rate); const y = tidy(x, rate, 1); expect(y.length / rate).toBeGreaterThan(0.95); expect(y.length / rate).toBeLessThan(1.4); expect(Math.max(...y)).toBeGreaterThan(0.35); });
+  it('opens the mouth for sound and closes it for silence', () => { const x = new Float32Array(rate * 2); x.set(tone(300, 1), 0); const t = trackFromSound(x, rate); expect(t[25 * 3]).toBeGreaterThan(180); expect(t[90 * 3]).toBe(0); });
 });
