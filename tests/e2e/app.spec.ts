@@ -33,7 +33,8 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [768, 1024], 
   expect(errors).toEqual([]); await page.context().close();
 });
 
-test('the film plays with subtitles, and the slides are there', async ({ page }) => {
-  await page.goto('/film'); const film = page.locator('video'); await film.evaluate(async (v: HTMLVideoElement) => { v.muted = true; await v.play(); }); await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+test('the video plays with subtitles, and the slides are there', async ({ page }) => {
+  for (const path of ['/#how', '/film']) { await page.goto(path); expect(await page.locator('video').count()).toBe(0); await page.getByRole('button', { name: 'Play the video' }).click();
+    const film = page.locator('video'); await film.evaluate(async (v: HTMLVideoElement) => { v.muted = true; await v.play(); }); await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3); expect(await film.evaluate((v: HTMLVideoElement) => v.textTracks.length)).toBe(1); }
   for (const name of ['Slides', 'PowerPoint']) expect((await page.request.head((await page.getByRole('link', { name }).getAttribute('href'))!)).status()).toBe(200);
 });

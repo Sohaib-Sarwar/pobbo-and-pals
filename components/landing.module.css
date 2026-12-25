@@ -1,5 +1,5 @@
-.page{position:relative;z-index:5;margin-top:-30px;background:var(--paper);border-radius:clamp(28px,4vw,56px) clamp(28px,4vw,56px) 0 0;min-height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
-.try{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,5vw,88px);width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3.4vh,40px) var(--gutter) 0}
+.page{position:relative;z-index:5;margin-top:-30px;background:var(--paper);border-radius:clamp(28px,4vw,56px) clamp(28px,4vw,56px) 0 0;overflow:hidden}
+.try{min-height:calc(100svh - 24px);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,5vw,88px);width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3.4vh,40px) var(--gutter) 0}
 .tabs{grid-column:1/-1;display:flex;justify-content:center;gap:clamp(14px,3.4vw,48px)}
 .tabs button{display:grid;justify-items:center;gap:7px;min-width:88px;font-size:clamp(17px,1.4vw,21px);color:var(--quiet)}
 .face{width:clamp(66px,6.4vw,92px);aspect-ratio:1;border-radius:50%;background:var(--room) no-repeat;box-shadow:0 0 0 0 var(--pal);transition:box-shadow .2s,transform .26s cubic-bezier(.3,1.6,.5,1)}
@@ -20,13 +20,16 @@
 .tales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);max-width:540px}
 .tales a{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-weight:700;font-size:clamp(15px,1.25vw,18px);line-height:1.15;text-decoration:none;text-wrap:balance}.tales img{width:clamp(74px,7.6vw,112px);height:auto;aspect-ratio:1;transition:transform .26s cubic-bezier(.3,1.7,.5,1)}
 @media (hover:hover){.says button:hover{background:color-mix(in srgb,var(--room) 84%,var(--ink))}.swatches button:hover{transform:scale(1.09)}.tales a:hover img{transform:translateY(-5px) rotate(-3deg)}.tabs button:hover{color:var(--ink)}}
+.watch{background:#f1cb93;padding:clamp(28px,5vh,60px) var(--gutter) clamp(34px,6vh,72px)}.watch>div{max-width:min(1152px,calc((100svh - 190px)*16/9));min-width:min(100%,560px);margin-inline:auto}
+.watch>div:first-child{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:clamp(16px,2.6vh,26px)}.watch h2{font-size:clamp(32px,4.4vw,56px);line-height:1;font-weight:850;letter-spacing:-.024em}
+.slides{display:flex;gap:10px}.slides a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--paper);font-weight:800;font-size:18px;text-decoration:none}
 .foot{background:var(--room);padding:clamp(18px,2.6vh,28px) var(--gutter) calc(clamp(16px,2.4vh,26px) + env(safe-area-inset-bottom))}
 .foot>div{max-width:1152px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 30px;font-size:17px;font-weight:600}
 .facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px 30px}.facts li{display:flex;align-items:center;gap:9px}.facts svg{width:24px;flex:none}
-.foot nav{display:flex;gap:24px}.foot a{text-underline-offset:5px;padding:8px 0}
+.foot nav{display:flex;gap:24px}.foot a{white-space:nowrap;text-underline-offset:5px;padding:8px 0}
 @media (max-width:820px){
   .try{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);padding-top:20px}.stand{min-height:230px}.panel{padding:0 0 18px}.tabs button{min-width:84px}
   .line{justify-content:center;text-align:center;font-size:clamp(25px,7.2vw,32px);min-height:1.3em;margin:4px 0 14px}.says,.swatches,.tales{margin-inline:auto}.says{gap:9px}.says button{min-height:56px;border-radius:26px 26px 26px 7px;padding:6px 10px;font-size:clamp(16px,4.6vw,19px)}.tales{gap:8px 10px}.tales img{width:clamp(56px,17vw,78px)}.tales a{font-size:14.5px}
   .facts{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:space-between;width:100%;gap:10px 14px;font-size:16px}.facts svg{width:21px}.foot nav{width:100%;justify-content:space-between}
 }
-@media (max-height:560px) and (min-width:600px){.page{min-height:0}.try{grid-template:auto auto/minmax(0,1fr) minmax(0,1.2fr)}.stand{min-height:280px}.line{font-size:26px;min-height:1.2em}}
+@media (max-height:560px) and (min-width:600px){.try{min-height:0;grid-template:auto auto/minmax(0,1fr) minmax(0,1.2fr)}.stand{min-height:280px}.line{font-size:26px;min-height:1.2em}}
