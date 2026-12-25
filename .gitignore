@@ -21,3 +21,4 @@ next-env.d.ts
 public/voice/*
 !public/voice/mic.js
 AGENTS.md
+evals/.progress.json
