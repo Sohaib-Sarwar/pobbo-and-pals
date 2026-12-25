@@ -15,7 +15,7 @@ export default function Page() {
       <ul className={css.facts}>{FACTS.map(([icon, title, text]) => <li key={icon}><Icon name={icon} /><b>{title}</b><span>{text}</span></li>)}</ul>
       <div className={css.go}><SettingsButton>Settings</SettingsButton><Link href="/">Play</Link></div>
       <details className={css.more}><summary>Who gets the words?</summary><dl>
-        <dt>Listening</dt><dd>On computers, nobody: speech becomes text on the device. On phones, and in the first minute while that loads, the browser’s maker does it. In Chrome, that is Google.</dd>
+        <dt>Listening</dt><dd>On computers, nobody: speech becomes text on the device. On phones, and in the first minutes while that loads, the browser’s maker does it. In Chrome, that is Google.</dd>
         <dt>Answering</dt><dd>Our server, for a moment, then Groq. If Groq is busy, Cloudflare. Phone numbers, emails and addresses are hidden first when we spot them. Groq and Cloudflare have their own terms.</dd>
         <dt>Speaking</dt><dd>Your own device, though some browsers use their maker’s online voice.</dd>
         <dt>Copy me</dt><dd>Nobody. The sound is played back once, then dropped.</dd>
