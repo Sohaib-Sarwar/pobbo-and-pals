@@ -4,7 +4,7 @@ import { clipKey, recordedLines } from '../lib/pals/recorded'; import { PAL_IDS 
 // @ts-expect-error plain JavaScript helpers shared with the browser worker
 import { openSounds } from './voice-lib.mjs';
 // @ts-expect-error see above
-import { lipSync } from '../public/voice/lipsync.js';
+import { lipSync } from '../lib/speech/worker/lipsync.js';
 const sounds = await openSounds() as (text: string) => Promise<string>, RATE = 24000;
 for (const pal of PAL_IDS) {
   const list = JSON.parse(fs.readFileSync(`lib/speech/clips/${pal}.json`, 'utf8')) as Record<string, [string, number, string]>, { whole, openers, sounds: noises } = recordedLines(pal), out: Record<string, [string, number[]]> = {};

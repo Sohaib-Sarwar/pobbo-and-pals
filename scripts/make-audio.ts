@@ -4,7 +4,7 @@ import { clipKey, recordedLines } from '../lib/pals/recorded'; import { PAL_IDS,
 // @ts-expect-error plain JavaScript helpers shared with the browser worker
 import { openVoice, wav } from './voice-lib.mjs';
 // @ts-expect-error see above
-import { RECIPES } from '../public/voice/recipes.js';
+import { RECIPES } from '../lib/speech/worker/recipes.js';
 const only = process.argv[2] as PalId | undefined, tmp = path.join(os.tmpdir(), `clip-${process.pid}.wav`), say = await openVoice() as (r: unknown, t: string, e: string) => Promise<{ samples: Float32Array; rate: number }>;
 for (const pal of only ? [only] : PAL_IDS) {
   const { whole, openers, sounds } = recordedLines(pal), dir = `public/audio/${pal}`, list = `lib/speech/clips/${pal}.json`; fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync('lib/speech/clips', { recursive: true }); const old = fs.existsSync(list) ? JSON.parse(fs.readFileSync(list, 'utf8')) as Record<string, [string, number, string]> : {}, out: Record<string, [string, number, string]> = {}, recipe = JSON.stringify(RECIPES[pal]); let made = 0;

@@ -1,0 +1,2 @@
+// Collects microphone sound in small blocks (32 ms) and hands them to the page.
+registerProcessor('mic', class extends AudioWorkletProcessor { constructor() { super(); this.block = new Float32Array(512); this.n = 0; } process([input]) { const x = input[0]; if (x) for (let i = 0; i < x.length; i++) { this.block[this.n++] = x[i]; if (this.n === 512) { this.port.postMessage(this.block.slice()); this.n = 0; } } return true; } });

@@ -6,6 +6,6 @@ CLAUDE.md
 AGENTS.md
 README.md
 scripts/*
-!scripts/copy-voice.mjs
+!scripts/build-voice.mjs
 .env*
 *.tsbuildinfo
