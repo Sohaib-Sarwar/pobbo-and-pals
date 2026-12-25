@@ -1,469 +1,216 @@
-# System Architecture
+# System architecture
 
 | Field | Value |
 |---|---|
-| Document ID | PNP-ARC-001 |
-| Version | 1.0 (after plan review G-1 to G-30; measured values still to come) |
+| Document | PNP-ARC-001, version 2.0 |
 | Date | 2026-12-25 |
-| Implements | PNP-SRS-001 v1.4 |
+| Describes | The system as built and running at [pobbo-and-pals.vercel.app](https://pobbo-and-pals.vercel.app) |
 
-## 1. The main ideas
+![Architecture: the device listens, speaks and acts; the server checks, thinks and checks again](media/architecture.png)
 
-1. **The browser does the heavy work.** Listening, voice, lip sync and 3D all run on the child's device. The server only guards the language model.
-2. **The server releases whole, checked sentences.** Nothing reaches the child before it passes the safety filter.
-3. **Every external part sits behind an adapter.** Models, voices and speech recognition can be swapped by configuration.
-4. **The avatar never waits.** The face reacts within 100 ms, whatever the network is doing.
+## 1. Four ideas
 
-## 2. C4 Level 1: context
+1. **The device does the talking.** Listening, voice, lips and animation run in the browser. The server only guards the language model.
+2. **Whole, checked sentences.** The server releases a sentence after it has passed the safety check, so nothing is ever taken back.
+3. **The pal never waits.** The face, recorded lines and the browser's own speech tools work before any model has loaded.
+4. **Every outside part can fail.** Each model has a backup, and the last backup is a recorded line.
+
+## 2. Containers
 
 ```mermaid
 flowchart LR
-  CHILD["Child, 4 to 10<br/>talks, taps, laughs"]
-  ADULT["Parent or guardian<br/>agrees, sets limits"]
-  PANEL["Evaluator<br/>opens the live link"]
-  SYS["Pobbo and Pals<br/>web app on Vercel"]
-  LLM["LLM hosts<br/>Groq and Cloudflare<br/>open-weight models"]
-  VENDOR["Browser speech service<br/>only if on-device mode is unavailable"]
-  HF["Hugging Face<br/>voice model files"]
+  subgraph Device["On the device"]
+    direction TB
+    UI["Screens<br/>Next.js, React"]
+    CONV["Conversation<br/>plain TypeScript class"]
+    EARS["Ears worker<br/>Moonshine Base"]
+    VOICE["Voice worker<br/>Kokoro-82M and lip sync"]
+    ACTOR["Avatar engine<br/>three.js, own shaders"]
+    UI --> CONV
+    EARS --> CONV --> VOICE --> ACTOR
+    CONV --> ACTOR
+  end
+  subgraph Server["Vercel function"]
+    direction TB
+    CHAT["/api/chat<br/>checks and streams"]
+    ROUTER["Router<br/>tries hosts in order"]
+    CHAT --> ROUTER
+  end
+  GROQ["Groq<br/>Qwen 3.8 27B<br/>gpt-oss 20B, 120B"]
+  CF["Cloudflare Workers AI<br/>Gemma 4 26B<br/>gpt-oss 20B"]
+  HF["Hugging Face<br/>model files, once"]
 
-  CHILD --> SYS
-  ADULT --> SYS
-  PANEL --> SYS
-  SYS -- "masked text only" --> LLM
-  SYS -. "audio, handled by the browser" .-> VENDOR
-  SYS -- "download once" --> HF
+  CONV -- "text only" --> CHAT
+  CHAT -- "checked, signed sentences" --> CONV
+  ROUTER --> GROQ
+  ROUTER -. "busy or down" .-> CF
+  HF -. "first visit" .-> EARS
+  HF -. "first visit" .-> VOICE
 ```
 
-## 3. C4 Level 2: containers
+| Part | Where | Code |
+|---|---|---|
+| Conversation | device | `lib/state/conversation.ts` |
+| Listening | device | `lib/speech/localEars.ts`, `ears.ts`, `worker/ears.js` |
+| Voice and lips | device | `lib/speech/palVoice.ts`, `worker/voice.js`, `worker/lipsync.js` |
+| Avatar | device | `lib/avatar/` |
+| Chat endpoint | server | `lib/chat/handler.ts` |
+| Safety | server | `lib/safety/` |
+| Model hosts | server | `lib/llm/router.ts`, `provider.ts` |
+
+The conversation class receives the ears, the voice, the body and the network as arguments. It knows nothing about browsers or hosts, so its paths are tested without them.
+
+## 3. One spoken turn
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Child
+  participant D as Device
+  participant S as Server
+  participant L as Language model
+  C->>D: "I feel sad. My balloon popped."
+  Note over D: words appear while the child talks
+  Note over D: 0.62 s of quiet ends the turn
+  D->>D: caring face at once, before any reply
+  D->>S: text and the last turns
+  S->>S: check the words, hide personal details
+  S->>L: safety prompt, pal, history
+  L-->>S: "[sad] Aww, that sounds hard."
+  S->>S: check, sign
+  S-->>D: sentence 1
+  D-->>C: recorded opener plays, lips and arms move
+  L-->>S: sentences 2 and 3
+  S-->>D: checked and sent one at a time
+  D-->>C: live voice, sentence after sentence
+```
+
+**A turn ends sooner when the child is finished, and later when not.** After "because", "and" or "the", the pal waits 2.2 times longer.
+
+**The draft is usually the answer.** The first pause (0.17 s) starts a transcription. If nothing more is said, that text is ready before the turn ends.
+
+**The opener is recorded.** The model is told to start with one of a fixed list of openers. Those are recorded in the pal's own voice, so sound starts while Kokoro makes the next sentence.
+
+## 4. Inside `/api/chat`
 
 ```mermaid
 flowchart TB
-  subgraph Browser["Browser"]
-    LAND["Dashboard<br/>poster first, then 3D"]
-    PLAY["Play experience<br/>React, three.js"]
-    WORKER["Voice worker<br/>Kokoro-82M"]
-    STORE[("localStorage<br/>settings, metrics")]
-  end
-  subgraph Vercel["Vercel"]
-    WAF["Firewall<br/>rate limit, off switch"]
-    CHAT["POST /api/chat<br/>safety and streaming"]
-    HEALTH["GET /api/health<br/>cached, no inference"]
-  end
-  P1["Groq<br/>Qwen3.8, then gpt-oss-20b"]
-  P2["Cloudflare<br/>gpt-oss-20b"]
-
-  LAND --> PLAY
-  PLAY <--> WORKER
-  PLAY --> STORE
-  PLAY -- "HTTPS, server-sent events" --> WAF --> CHAT
-  CHAT --> P1
-  CHAT -. "429, 5xx or timeout" .-> P2
+  REQ["Request"] --> V["Validate<br/>shape, size, same site"]
+  V --> IN{"Dangerous words?"}
+  IN -- yes --> FIXED["Fixed, kind answer<br/>no model is called"]
+  IN -- no --> LIM{"Too many<br/>this minute?"}
+  LIM -- yes --> AWAY["Unavailable<br/>the pal says a recorded line"]
+  LIM -- no --> MASK["Hide personal details<br/>drop unsigned history"]
+  MASK --> MODEL["Safety prompt and model<br/>with backups"]
+  MODEL --> PARSE["Split into sentences<br/>read each feeling"]
+  PARSE --> OUT{"Sentence safe?"}
+  OUT -- yes --> SEND["Sign and send"]
+  OUT -- no --> REDIR["Kind change of subject<br/>and stop"]
 ```
 
-## 4. C4 Level 3: components
+- Dangerous words are checked before the limit, so a child whose words match a danger rule always gets an answer.
+- Each check also reads the end of the reply so far, so a meaning split over two sentences is caught.
+- Every sentence is signed (HMAC, tied to session, pal, turn and position). Forged or edited pal lines are dropped from the history.
+- Logs hold timings and counts. The log type has no field for words.
 
-### 4.1 Browser app
+## 5. When something fails
 
-```mermaid
-flowchart LR
-  MIC["MicSession<br/>sole microphone owner"] --> VAD["VAD<br/>Silero"]
-  MIC --> STT["STT adapter<br/>Web Speech"]
-  VAD --> FSM["Conversation<br/>state machine"]
-  STT --> FSM
-  TYPE["Typed input"] --> FSM
-  FSM --> CLIENT["Chat client<br/>SSE and abort"]
-  CLIENT --> QUEUE["Speech queue<br/>keeps order"]
-  QUEUE --> CACHE["Opener cache<br/>pre-made audio"]
-  QUEUE --> TTS["TTS adapter<br/>Kokoro or device voice"]
-  CACHE --> AUDIO["Audio engine<br/>one AudioContext"]
-  TTS --> AUDIO
-  AUDIO --> LIPS["Lip sync<br/>analyser"]
-  AUDIO -- "sentence starts" --> FACE["Avatar engine"]
-  LIPS --> FACE
-  TOUCH["Touch zones"] --> FACE
-  FSM --> FACE
-  FSM --> METER["Latency tracker"] --> HUD["HUD and export"]
-```
+| What fails | What the child gets |
+|---|---|
+| Qwen is busy or gives no word in 3 s | gpt-oss 20B, then gpt-oss 120B on the same host |
+| Groq is down | Gemma 4, then gpt-oss 20B on Cloudflare |
+| Every host is down | A recorded sleepy line |
+| Voice model is loading, slow or missing | Recorded lines, and the browser's own voice for new sentences |
+| Listening model is loading or missing | The browser's own recognition |
+| No microphone | Typing, and pictures to tap in stories |
 
-### 4.2 The `/api/chat` function
+Once a word of a reply has been sent, the host is never changed, so nothing is said twice. A host that says "too many requests" is skipped until its quota returns.
 
-```mermaid
-flowchart LR
-  REQ["Request"] --> V["Validate<br/>zod, size, roles"]
-  V --> SIG["Verify signatures<br/>drop forged turns"]
-  SIG --> PII["Mask personal info"]
-  PII --> IN{"Input filter"}
-  IN -- "severe" --> CANNED["Fixed kind reply<br/>no model call"]
-  IN -- "ok" --> PROMPT["Safety prompt<br/>+ pal persona + mode"]
-  PROMPT --> ROUTER["Provider router<br/>with failover"]
-  ROUTER --> PARSE["Sentence and<br/>emotion parser"]
-  PARSE --> OUT{"Output filter"}
-  OUT -- "flagged" --> SAFE["Safe redirect line"]
-  OUT -- "ok" --> SEND["Sign and send<br/>one event per sentence"]
-  SAFE --> SEND
-  CANNED --> SEND
-```
-
-## 5. Sequence diagrams
-
-### 5.1 Normal voice turn (target timings, not measurements)
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant C as Child
-  participant B as Browser
-  participant S as /api/chat
-  participant L as LLM host
-  participant P as Pobbo
-  C->>B: speaks
-  B->>P: listening pose (within 100 ms)
-  Note over B: silence begins, t = 0
-  Note over B: turn decided at 800 ms
-  B->>P: thinking face (within 100 ms)
-  B->>S: request
-  S->>L: safety prompt + last 10 turns
-  L-->>S: first token (target 350 ms)
-  S-->>B: sentence 1, checked and signed
-  alt opener is cached
-    B->>P: plays at once
-  else not cached
-    B->>B: Kokoro makes audio (target 500 ms)
-    B->>P: plays with lip sync
-  end
-  S-->>B: sentences 2 and 3
-  B->>P: queued without gaps
-  P-->>C: finishes, back to idle
-```
-
-### 5.2 Interrupting Pobbo
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant C as Child
-  participant B as Browser
-  participant S as /api/chat
-  participant P as Pobbo
-  P-->>C: speaking
-  C->>B: taps mic or Pobbo
-  B->>P: stop audio (within 150 ms), listening pose
-  B->>B: clear the speech queue
-  B->>S: abort the request
-  S->>S: cancel the model stream (needs supportsCancellation)
-  B->>B: keep only sentences that were spoken
-```
-
-### 5.3 Provider failover
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant B as Browser
-  participant S as /api/chat
-  participant A as Groq Qwen3.8
-  participant G as Groq gpt-oss-20b
-  participant F as Cloudflare
-  B->>S: request
-  S->>A: stream (skipped if its quota is used up)
-  alt 429, 5xx, or no token in 1.5 s
-    A--xS: fails before any sentence is sent
-    S->>G: same prompt
-    opt also fails
-      S->>F: same prompt
-    end
-    S-->>B: sentences (failover noted in metrics)
-  else all fail, 5 s pass, or chat is off
-    S-->>B: unavailable
-    B->>B: play a recorded sleepy line
-  end
-```
-
-If a host fails *after* a sentence has been sent, the reply ends there. Switching models mid-reply could repeat or contradict what the child just heard.
-
-### 5.4 Voice fallback
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant Q as Speech queue
-  participant K as Kokoro worker
-  participant D as Device voice
-  participant P as Pobbo
-  Q->>K: first sentence of the reply
-  alt audio ready within 2 s
-    K-->>P: audio with real lip sync
-  else loading, failed or too slow
-    Q->>K: mark the job stale (it cannot be aborted)
-    Q->>D: speak the whole reply
-    D-->>P: word events drive the mouth
-  end
-```
-
-### 5.5 Repeat mode
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant C as Child
-  participant B as Browser memory
-  participant P as Pobbo
-  C->>B: speaks (up to 8 s)
-  Note over B: never uploaded, never saved
-  B->>P: mischievous face
-  B->>P: plays faster and higher, with lip sync
-  B->>B: discard the recording
-```
-
-## 6. Conversation state machine
+## 6. Conversation states
 
 ```mermaid
 stateDiagram-v2
-  [*] --> sleeping
-  sleeping --> consent: tap, first visit
-  sleeping --> greeting: tap, already agreed
-  consent --> greeting: grown-up agrees
-  consent --> playOnly: declined
-  playOnly --> consent: mic or type tapped
-  greeting --> idle: ends or tapped
-  idle --> listening: mic tap
-  idle --> thinking: typed message
-  idle --> recording: Copy me
-  idle --> sleeping: 90 s quiet
-  listening --> thinking: turn ends with words
-  listening --> idle: nothing heard or tapped again
-  thinking --> speaking: first audio ready
-  thinking --> idle: tapped (cancel)
-  thinking --> excusing: error or 15 s timeout
-  speaking --> listening: tapped (interrupt)
-  speaking --> thinking: typed message
-  speaking --> idle: queue empty
-  recording --> repeating: silence or 8 s
-  recording --> idle: tapped (cancel)
-  repeating --> idle: ends or tapped
-  excusing --> idle: line ends
+  [*] --> idle
+  idle --> listening: microphone tapped
+  idle --> thinking: typed words or a picture choice
+  idle --> sleeping: 90 s of quiet
+  listening --> thinking: the child stops talking
+  listening --> speaking: a colour for Ziggy
+  listening --> idle: nothing heard
+  thinking --> speaking: first sentence ready
+  speaking --> listening: tapped, or a spoken turn ends
+  speaking --> idle: a typed turn ends
+  sleeping --> listening: microphone tapped
+  sleeping --> idle: the pal is touched
 ```
 
-**Implementation:** one pure function, `transition(state, event) → { state, effects }`. States and events are tagged unions, so the compiler reports any unhandled pair. Effects (start mic, abort request, play line) are plain data run by a thin controller.
+Every new action cancels the one before it through a single `AbortController`: sound, microphone and model stop together. A touch makes the pal react and never cuts off a reply. Colour requests, the copy game and story beginnings need no language model.
 
-**Events every state must handle**
+## 7. The avatar
 
-| Event | Rule |
+- Each pal is one drawing, cut into parts (body, arms, ears, tail) on curved surfaces. Eyes, mouth, light and colour are drawn live in shaders.
+- Nine feelings, plus reactions such as a giggle, a yawn and a sneeze. Values move on springs in small fixed steps, so any motion can interrupt any other at any frame rate.
+- **Lips:** the sound gives how far the mouth opens, and the letters give its shape: closed for m, b and p, round for o and u. The track has 50 steps a second and is played from the audio clock, corrected for the delay of the speaker.
+- One audio device is shared by all pals and opened early. Opening one per pal froze each swipe for up to 0.4 s.
+
+## 8. Privacy
+
+| Data | Leaves the device? | Kept? |
+|---|---|---|
+| Voice, on a computer | No, once the listening model has loaded | No |
+| Voice, on a phone or while loading | To the browser's maker, for recognition | Not by us |
+| Words | To our server for a moment, then to the model host, with the personal details we detect hidden | Not by us |
+| Copy-game recording | No | Dropped after it has been played |
+| Settings | No | On the device, erased by "Forget everything" |
+
+Groq and Cloudflare handle text under their own terms.
+
+## 9. Threats
+
+| Threat | Answer |
 |---|---|
-| `hidden` (tab or phone locked) | Stop mic, audio and request, then sleep |
-| `micLost` or `micDenied` | Continue in typed and touch mode, with a hint |
-| `result` with an old turn ID | Ignore |
-| `touch` | Handled by the separate reaction layer; never changes the conversation state |
-| Hands-free on | `speaking → listening` when the queue is empty, 300 ms after the audio ends |
+| Prompt injection | Fixed server prompt, input rules, signed history, and the output check as the last fence |
+| Forged history | Signatures: only pal lines we said, in the order we said them |
+| Personal details leaking | Hidden before the model call when detected, and a pal is told never to ask for them |
+| Flooding | 20 questions a minute per visitor, 8 KB limit, 15 s limit, no calls from other sites' pages, an off switch (`CHAT_ENABLED`) |
+| Cost | No paid plan is attached to any model host |
+| Harmful page content | Strict Content Security Policy; replies are shown as plain text |
+| Leaked keys | Keys exist only on the server; errors name a setting and never its value |
 
-**Avatar pose for each state**
+The limit is counted in memory, per server instance. It stops one busy visitor, not a determined attacker. A Vercel firewall rule is the next step before a public launch.
 
-| State | Pose |
+## 10. Measured speed
+
+All numbers are from 2026-12-25. Sources: `docs/benchmarks/`, and the recordings used in the film.
+
+| What | Result |
 |---|---|
-| sleeping, consent | sleeping |
-| greeting, speaking, repeating, excusing | speaking |
-| listening, recording | listening |
-| thinking | thinking |
-| idle, playOnly | idle |
+| Last word to first sound, answers from the model (film, 2 turns, four-core laptop) | 1.4 s and 1.5 s |
+| Last word to first sound: colour change, fixed answer, copy game (film) | 0.6 s, 0.7 s, 0.8 s |
+| Live site, question sent to first checked sentence (12 questions) | 0.77 s middle, 1.50 s at 95% |
+| Qwen on Groq, first word (10 questions) | 0.32 s middle, 0.46 s at 95% |
+| Lips and sound apart | 10 ms middle |
 
-## 7. Data flow and privacy boundary
+The film used the same Qwen model on Cloudflare, because testing had used up the free daily quota on Groq. For the same reason, most live answers in that run came from gpt-oss 120B. The original target of 1 s is **not** met for answers from the model. The pause that ends a turn and the model's first sentence take most of that time.
 
-```mermaid
-flowchart LR
-  subgraph Device["Stays on the device"]
-    A1["Repeat-mode recording"]
-    A2["Generated voice audio"]
-    A3["Settings and latency numbers"]
-  end
-  subgraph Vendor["Browser vendor, unless on-device mode"]
-    B1["Speech for recognition"]
-  end
-  subgraph Ours["Our server, in memory only"]
-    C1["Message text, personal info masked"]
-    C2["Logs: timings and counts, no text"]
-  end
-  subgraph Host["LLM host, zero retention on"]
-    D1["Masked conversation text"]
-  end
-  C1 --> D1
-```
+## 11. Decisions
 
-| Data | Leaves the device? | Stored? |
+| # | Decision | Why |
 |---|---|---|
-| Child's voice | To the browser vendor only, and not when on-device recognition is active | Never by us |
-| Conversation text | Yes, masked, to our function and the LLM host | Not by us; zero retention at the host |
-| Repeat-mode recording | No | Discarded after playback |
-| Settings and metrics | No | `localStorage`, cleared by "Forget me" |
+| 1 | **Qwen 3.8 27B** first | As fast as gpt-oss 20B in the test (0.32 s against 0.31 s), and it marks nearly every sentence with a feeling (31 of 32) |
+| 2 | **Kokoro-82M** in the browser | Open (Apache 2.0), small, and its voices can be blended into one per pal. No voice service to pay for or to send words to |
+| 3 | **Moonshine Base** on the device, replacing Web Speech as first choice | 86% of a synthetic child's words right against 60%, about 2 s less waiting, and the sound stays on the device |
+| 4 | **Own three.js engine**, replacing React Three Fiber | The character needs custom shaders and springs on every part. A wrapper added weight and no help |
+| 5 | **Next.js on Vercel**, one deploy | Page, endpoint and security headers live together |
+| 6 | **Limit in code**, not yet in the firewall | Works on any host and is covered by tests. Its weakness is stated in section 9 |
+| 7 | **Sentence streaming**, not word streaming | Safety and voice both need whole sentences |
+| 8 | **US region** | Measured from Pakistan against Singapore on small samples: 0.81 s against 0.87 s |
+| 9 | **No voice on the server** | Tried and removed: 7 s to make 4.7 s of speech |
+| 10 | **Plain CSS and plain `fetch`**, no Tailwind, no AI SDK | Two small jobs that did not need a library |
 
-## 8. Threat model
+## 12. Known limits
 
-### 8.1 STRIDE
-
-| Threat | Example here | Mitigation |
-|---|---|---|
-| Spoofing | Forged "assistant" turns that seem to allow bad behaviour | HMAC on every assistant sentence, tied to session, pal, turn and position |
-| Tampering | Altered `pal` or `mode` values | Fixed lists checked with zod; unknown fields rejected |
-| Repudiation | "The app said something bad" with no evidence | Request ID and safety-category counts logged, never text |
-| Information disclosure | API key or child's details leaking | Keys only on the server; masking; content-free logs; security headers |
-| Denial of service | A script flooding the public endpoint | Firewall rate limit and instant off switch, 8 KB limit, 15 s timeout; free plans cannot overspend |
-| Elevation of privilege | A client sending a `system` message | Role rejected; the safety prompt is added only on the server |
-
-### 8.2 OWASP Top 10 for LLM applications (2025 list)
-
-| Risk | Mitigation |
-|---|---|
-| LLM01 Prompt injection | Fixed server prompt, input filter, signed history, output filter as the backstop |
-| LLM02 Sensitive information disclosure | Masking before the model call; Pobbo never asks for personal details |
-| LLM03 Supply chain | Locked versions, `npm audit`, models only from their official pages |
-| LLM04 Data and model poisoning | No training and no user content reused |
-| LLM05 Improper output handling | Rendered as plain text; never as HTML; parsed with a fixed grammar |
-| LLM06 Excessive agency | The model has no tools, browsing or actions |
-| LLM07 System prompt leakage | The prompt holds no secrets, so a leak causes no harm |
-| LLM08 Vector and embedding weaknesses | Not applicable: no retrieval |
-| LLM09 Misinformation | Short, simple answers; medical and safety questions go to a grown-up |
-| LLM10 Unbounded consumption | Token limits, rate limit, daily quota tiers, instant off switch |
-
-## 9. Latency budget
-
-| Stage | Target p50 | Measured p50 / p95 |
-|---|---|---|
-| Face reacts after the turn ends | ≤ 50 ms | Pending |
-| Wait for the final transcript | ≤ 150 ms (limit 400) | Pending |
-| Browser ↔ Vercel function, round trip | ≤ 150 ms | Pending; region chosen by this number |
-| LLM first token, at the server | ≤ 350 ms | Pending |
-| First sentence complete and checked | ≤ 60 ms more | Pending |
-| First audio: cached opener | ≤ 30 ms | Pending |
-| First audio: uncached (Kokoro, warm) | ≤ 500 ms | Pending |
-| **Response time, cached opener** | **≤ 750 ms** | Pending |
-| **Response time, uncached** | **≤ 1,200 ms** | Pending |
-| Voice-to-voice (adds 800 ms of silence) | ≤ 1,800 ms overall | Pending |
-
-NFR-PERF-5 (≤ 1,000 ms overall) therefore depends on the opener hit rate. If hits are rare, the target is missed, and the slides will say so.
-
-**Region choice:** Vercel's free plan runs functions in one region, US East by default. Mumbai (`bom1`), Dubai (`dxb1`) and US East (`iad1`) are measured from this laptop, end to end, and the fastest is pinned in `vercel.json`.
-
-## 10. Interfaces
-
-```ts
-export const EMOTIONS = ['neutral', 'happy', 'excited', 'laughing', 'thinking',
-  'surprised', 'sad', 'sleepy', 'love'] as const;          // the only emotion list
-export type Emotion = (typeof EMOTIONS)[number];
-export type Pose = 'sleeping' | 'idle' | 'listening' | 'thinking' | 'speaking';
-export type Reaction = 'dizzy' | 'sneeze' | 'blush' | 'mischievous' | 'giggle';
-export type PalId = 'pobbo' | 'ziggy' | 'snoozle';
-export type Mode = 'chat' | 'story';
-export type TurnId = number & { readonly __brand: 'TurnId' };
-
-/** Sole owner of the microphone. Invariant: at most one live track. */
-export interface MicSession {
-  open(): Promise<Result<MediaStreamTrack, 'denied' | 'missing'>>;
-  onLost(callback: () => void): Unsubscribe;
-  close(): void;
-}
-
-export interface SttAdapter {
-  readonly onDevice: boolean;
-  /** Requires: no session is running. Guarantees: exactly one of onFinal or onError fires. */
-  start(track: MediaStreamTrack, handlers: SttHandlers): void;
-  /** Resolves with the final text, or the latest partial after `graceMs`. */
-  finish(graceMs: number): Promise<string>;
-  abort(): void;
-}
-
-/** One job at a time. A running job can't be aborted, so stale results are dropped by turn ID. */
-export interface TtsAdapter {
-  warmup(onProgress?: (ratio: number) => void): Promise<void>;
-  synthesize(job: { turn: TurnId; index: number; text: string; voice: VoiceConfig }):
-    Promise<Result<SpokenAudio, 'stale' | 'timeout' | 'failed'>>;
-  discard(turn: TurnId): void;
-}
-export type SpokenAudio =
-  | { kind: 'buffer'; buffer: AudioBuffer }   // real lip sync
-  | { kind: 'device'; play(): Promise<void> }; // device voice: mouth follows word events
-
-/**
- * Pitch without a chipmunk tempo. With rate = 2^(semitones / 12):
- * synthesise at speed / rate, then play back at rate.
- */
-export interface VoiceConfig { readonly voice: string; readonly speed: number; readonly semitones: number }
-
-export interface LlmProvider {
-  readonly id: string;               // host and model, used in metrics
-  stream(request: LlmRequest, signal: AbortSignal): AsyncIterable<string>;
-}
-
-export interface SignedSentence {
-  readonly emotion: Emotion; readonly text: string;
-  readonly turn: number; readonly index: number;
-  readonly sig: string;              // HMAC(session, pal, turn, index, text)
-}
-export type Turn =
-  | { readonly role: 'user'; readonly text: string }
-  | { readonly role: 'assistant'; readonly sentences: readonly SignedSentence[] }; // only those spoken
-
-export type ChatEvent =
-  | { type: 'sentence'; sentence: SignedSentence; openerId?: string }
-  | { type: 'done'; ttftMs: number; model: string; failover: boolean }
-  | { type: 'unavailable' };
-
-export interface AvatarApi {
-  setPose(pose: Pose): void;
-  setExpression(name: Emotion, intensity?: number, durationMs?: number): void;
-  setMouth(open: number, shape: 'closed' | 'small' | 'A' | 'E' | 'O'): void;
-  react(kind: Reaction): void;
-  lookAt(x: number, y: number): void;
-  dispose(): void;
-}
-
-/** Passed in, never global, so every test is repeatable. */
-export interface Env { readonly now: () => number; readonly random: () => number; readonly fetch: typeof fetch }
-export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
-export type Unsubscribe = () => void;
-```
-
-### Output grammar (server parser)
-
-```
-reply     = sentence { sentence }
-sentence  = [ tag ] text end
-tag       = "[" emotion "]"
-end       = "." | "!" | "?" | "…"   (a "." between digits, or after Mr, Mrs or Dr, is not an end)
-```
-
-Unknown tags are removed and the keyword fallback picks the emotion. A tag longer than 12 characters is treated as text. Text without an end mark when the stream closes is dropped, unless it is the only sentence.
-
-### Layers
-
-```mermaid
-flowchart TB
-  UI["components and app<br/>React, pages"] --> CTRL["controllers<br/>run effects, own resources"]
-  CTRL --> CORE["pure core<br/>state, parser, safety, timing"]
-  CTRL --> PORTS["interfaces"]
-  ADAPT["adapters<br/>Web Speech, Kokoro, Groq, three.js"] --> PORTS
-  PORTS --> CORE
-```
-
-Arrows show allowed imports. The core imports nothing from outside itself, and a lint rule blocks the reverse direction.
-
-### Platform settings
-
-| Setting | Value | Why |
-|---|---|---|
-| `supportsCancellation` | on for `/api/chat` | Interrupting must stop the model |
-| Region | Fastest measured | See §9 |
-| Stream headers | `no-cache, no-transform` | Prevents buffering of sentences |
-| Content Security Policy | Self, plus Hugging Face hosts for voice files; WASM and blob workers allowed | Kokoro needs them; nothing else is open |
-| Cross-origin isolation | `credentialless`, play pages only | Allows multi-threaded WASM; tested in the spike |
-| `Permissions-Policy` | microphone and on-device speech for self only | Least privilege |
-
-## 11. Decision records
-
-| ADR | Decision | Status |
-|---|---|---|
-| 0001 LLM provider and model | Qwen3.8-27B, gpt-oss-20b or gpt-oss-120b on Groq, with Cloudflare Workers AI as backup (no card needed) | Waiting for the benchmark |
-| 0002 Text-to-speech | Kokoro q8 on WASM, or WebGPU, with the device voice as fallback | Waiting for the spike |
-| 0003 Speech-to-text | Web Speech, on-device where available; no server route | Direction accepted (C-1, C-9); numbers pending |
-| 0004 3D approach | Procedural React Three Fiber rig | Waiting for DD-002 |
-| 0005 Framework and hosting | Next.js on Vercel: one deploy covers the page, API and firewall | Accepted |
-| 0006 Rate limiting | Vercel firewall rules, not in-memory counters, which don't hold across instances | Accepted (C-11) |
-| 0007 Sentence-level streaming | Safety needs whole sentences, and so does the voice, so nothing is lost | Accepted (C-4) |
+- Phones use the browser's own voice for new sentences, so a pal sounds different there from its recorded lines.
+- The listening test used a synthetic child's voice. Real children, accents and noisy rooms are untested.
+- The model can still be wrong. The safety test covers 76 written prompts, not every possible one.
+- The free model quota is limited each day. After that, backups answer.
