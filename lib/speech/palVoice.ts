@@ -52,7 +52,7 @@ export class PalVoice implements Voice {
   /** An empty list means "use the device voice". */
   #parts({ text, emotion }: Sentence): Part[] {
     const clip = this.#clips[clipKey(text)], from = sourceFor(clip, this.recorded || engine.state === 'ready'); this.last = from; if (from === 'device') return []; if (from === 'recorded') return [{ text, sound: this.#file(clip![0]) }];
-    return splitForSpeech(text).map((t) => ({ text: t, sound: engine.make(this.pal, t, emotion).then((s) => { if (!s || !s.samples.length) return null; const b = this.#audio().createBuffer(1, s.samples.length, s.rate); b.copyToChannel(s.samples, 0); return { audio: b, lips: s.lips }; }) }));
+    return splitForSpeech(text, engine.speed > 1.1 ? 7 : 11).map((t) => ({ text: t, sound: engine.make(this.pal, t, emotion).then((s) => { if (!s || !s.samples.length) return null; const b = this.#audio().createBuffer(1, s.samples.length, s.rate); b.copyToChannel(s.samples, 0); return { audio: b, lips: s.lips }; }) }));
   }
   #play({ audio: sound, lips }: Made, text: string, onWord: (i: number) => void, signal: AbortSignal): Promise<void> {
     return new Promise((done) => {
