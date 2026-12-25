@@ -11,8 +11,9 @@ export const isNoise = (text: string) => !/[a-z0-9]/i.test(text) || /^\W*(\[.*\]
 const LOOP = /(\b[\w']+(?:[\s,.!?]+[\w']+){1,5})(?:[\s,.!?]+\1\b)+/i;
 /** On a very short piece of sound the recogniser can get stuck and repeat a phrase. Such a draft is not shown. */
 export const isLoop = (text: string) => LOOP.test(text);
-/** Small repairs that never change the meaning: a repeated phrase once, no invented "And" at the start, capitals after a full stop. */
-export const tidy = (text: string) => text.trim().replace(LOOP, '$1').replace(/^and,? (?=(i|i'm|can|why|what|how|do|is|are)\b)/i, '').replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+const NAMES: readonly [RegExp, string][] = [[/(?:^(?:a|the) )?\b(?:pobbo|pobo|poppo|bobbo)\b/gi, 'Pobbo'], [/(?:^(?:a|the) )?\b(?:ziggy|ziggie|zigi)\b/gi, 'Ziggy'], [/(?:^(?:a|the) )?\b(?:snoozle|snoozel|snuzzle)\b/gi, 'Snoozle']];
+/** Small repairs that never change the meaning: the pals' names, a repeated phrase once, no invented "And" at the start, capitals after a full stop. */
+export const tidy = (text: string) => NAMES.reduce((t, [heard, name]) => t.replace(heard, name), text.trim()).replace(LOOP, '$1').replace(/^and,? (?=(i|i'm|can|why|what|how|do|is|are)\b)/i, '').replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
 
 /** Decides when a turn is over, from blocks of sound. Kept apart from the browser so it can be tested. */
 export class Turn {
